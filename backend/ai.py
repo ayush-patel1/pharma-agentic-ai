@@ -10,7 +10,7 @@ def groq_complete(prompt: str, *, system: str = "You are a careful biomedical re
     if not key:
         raise AIConfigurationError("GROQ_API_KEY is required. Configure it in the backend deployment environment.")
     client = Groq(api_key=key)
-    model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     response = client.chat.completions.create(
         model=model,
         messages=[{"role":"system","content":system},{"role":"user","content":prompt}],

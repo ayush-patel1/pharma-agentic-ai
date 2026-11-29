@@ -143,7 +143,7 @@ pharma-agentic-ai/
 ### 1. Configure Environment
 Create a `.env` file in the root directory:
 ```env
-GROQ_API_KEY="your_groq_api_key_here"\nGROQ_MODEL="llama-3.3-70b-versatile"
+GROQ_API_KEY="your_groq_api_key_here"\nGROQ_MODEL="openai/gpt-oss-20b"
 # Optional NCBI parameters for enhanced rate limits:
 PUBMED_EMAIL="researcher@example.com"
 NCBI_API_KEY=""
@@ -207,4 +207,4 @@ dist/assets/Analyzer.js                  17.51 kB
 
 ## 📄 License
 Licensed under the [MIT License](LICENSE).
-\n\n## AI provider (Groq)\n\nGroq is the required LLM provider for evidence analysis, source summarization, PDF entity extraction, and research chat. Configure `GROQ_API_KEY` in your deployment environment. `GROQ_MODEL` is optional and defaults to `llama-3.3-70b-versatile`. The AI paths in this update use Groq rather than Gemini.\n
+\n\n## AI provider (Groq)\n\nGroq is the required LLM provider for evidence analysis, source summarization, PDF entity extraction, and research chat. Configure `GROQ_API_KEY` in your deployment environment. `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`. The AI paths in this update use Groq rather than Gemini.\n

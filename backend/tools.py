@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from html import escape
 from typing import Dict, List
 
-from backend.ai import groq_complete
+from backend.ai import AIConfigurationError, groq_complete
 
 
 class PubMedSearchError(Exception):

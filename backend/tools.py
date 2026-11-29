@@ -1,3 +1,6 @@
+import json
+from typing import Dict, List
+
 def summarize_papers_batch(drug: str, disease: str, papers: List[Dict]) -> List[Dict]:
     """Summarize abstracts without allowing malformed model responses to abort the report."""
     if not papers:

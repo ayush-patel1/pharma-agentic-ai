@@ -387,3 +387,24 @@
     display: none;
   }
 }
+
+
+/* Mobile chat layout and long-message safety. */
+@media (max-width: 760px) {
+  .chat-page { padding-top: 1rem; }
+  .chat-page .chat-container { grid-template-columns: minmax(0, 1fr); }
+  .chat-page .chat-sidebar { display: flex; max-height: 220px; }
+  .chat-page .sessions-list { min-height: 0; }
+  .chat-page .chat-main-card { min-height: 62vh; }
+  .chat-page .chat-header-bar { align-items: flex-start; flex-direction: column; gap: .75rem; padding: 1rem; }
+  .chat-page .chat-messages-scroll { padding: 1rem; gap: 1rem; }
+  .chat-page .chat-message-row { max-width: 100%; gap: .65rem; }
+  .chat-page .message-bubble { min-width: 0; padding: .9rem 1rem; }
+  .chat-page .chat-input-bar { padding: .9rem; gap: .6rem; }
+  .chat-page .chat-input-bar input { padding: .7rem .85rem; }
+}
+@media (max-width: 420px) {
+  .chat-page .message-avatar { width: 30px; height: 30px; font-size: .95rem; }
+  .chat-page .corpus-tag { font-size: .66rem; }
+  .chat-page .follow-ups-bar { padding-inline: .85rem; }
+}

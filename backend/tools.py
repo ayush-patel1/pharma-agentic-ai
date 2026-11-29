@@ -14,9 +14,6 @@ class PubMedSearchError(Exception):
     """Raised when the PubMed search service cannot return a usable response."""
 
 
-class AIConfigurationError(Exception):
-    """Raised when the AI service is not configured."""
-
 
 class EvidenceSynthesisError(Exception):
     """Raised when the AI service cannot produce a valid evidence synthesis."""

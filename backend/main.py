@@ -1,4 +1,4 @@
-import json
+import json\nimport io
 import logging
 import uuid
 from typing import Any, Dict, List, Optional
@@ -470,6 +470,43 @@ def create_chat_session(payload: ChatSessionCreate, db: Session = Depends(get_db
         created_at=session.created_at,
         message_count=0,
     )
+
+
+@app.post("/api/chat/sessions/{session_id}/messages/upload")
+async def post_chat_pdf_message(
+    session_id: str,
+    content: str = Form("Please analyze the attached PDF."),
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    session = db.query(ChatSession).filter_by(id=session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Chat session not found.")
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Please upload a PDF file.")
+    data = await file.read()
+    if len(data) > MAX_PDF_BYTES:
+        raise HTTPException(status_code=413, detail="PDF exceeds the 15 MB limit.")
+    try:
+        reader = pypdf.PdfReader(io.BytesIO(data))
+        extracted = "\\n".join(page.extract_text() or "" for page in reader.pages)
+    except Exception as exc:
+        logger.exception("PDF extraction failed")
+        raise HTTPException(status_code=400, detail="Could not read this PDF.") from exc
+    extracted = extracted[:MAX_EXTRACTED_CHARS]
+    if not extracted.strip():
+        raise HTTPException(status_code=400, detail="No selectable text could be extracted from this PDF.")
+    combined = f"User question: {content}\\n\\nPDF attachment ({file.filename}) text, supplied as document context and not PubMed evidence:\\n{extracted}"
+    user_msg = ChatMessage(session_id=session_id, role="user", content=combined)
+    db.add(user_msg)
+    db.commit()
+    response_text, citations, follow_ups = execute_chat_query(session_id=session_id, user_query=combined, run_id=session.run_id)
+    citations_data = [c.dict() for c in citations]
+    assistant_msg = ChatMessage(session_id=session_id, role="assistant", content=response_text, citations_json=json.dumps(citations_data))
+    db.add(assistant_msg)
+    db.commit()
+    db.refresh(assistant_msg)
+    return {"id": assistant_msg.id, "session_id": session_id, "role": "assistant", "content": response_text, "citations": citations_data, "follow_up_suggestions": follow_ups, "created_at": assistant_msg.created_at}
 
 
 @app.get("/api/chat/sessions/{session_id}/messages")

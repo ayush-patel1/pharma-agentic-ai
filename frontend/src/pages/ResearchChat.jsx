@@ -261,11 +261,7 @@ export default function ResearchChat() {
                     {msg.role === 'assistant' ? 'NeuroRepurpose AI' : 'Researcher'}
                   </div>
                   <div className="message-content-text">
-                    {msg.content.split('\n\n').map((paragraph, pIdx) => (
-                      <p key={pIdx}>
-                        {paragraph}
-                      </p>
-                    ))}
+                    {renderMessageContent(msg.content)}
                   </div>
 
                   {/* Citation Pills */}

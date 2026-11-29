@@ -176,8 +176,8 @@ export default function Workspace() {
             <div className="loading-state-p">Loading research runs...</div>
           ) : runs.length === 0 ? (
             <div className="empty-runs-state">
-              <p>No research runs yet in this project.</p>
-              <Link to="/analyzer" className="btn btn-primary btn-sm">Start your first analysis</Link>
+              <div className="empty-runs-icon">📚</div><h4>No investigations yet</h4><p>Your literature searches and evidence syntheses will appear here once you run an analysis.</p>
+              <Link to="/analyzer" className="btn btn-primary btn-sm">Start first investigation</Link>
             </div>
           ) : (
             <div className="table-responsive">

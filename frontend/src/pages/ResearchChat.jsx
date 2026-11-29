@@ -27,6 +27,7 @@ export default function ResearchChat() {
   const [activeSessionId, setActiveSessionId] = useState(null)
   const [messages, setMessages] = useState([])
   const [inputPrompt, setInputPrompt] = useState('')
+  const [attachedPdf, setAttachedPdf] = useState(null)
   const [sending, setSending] = useState(false)
   const [selectedCitation, setSelectedCitation] = useState(null)
   const [followUps, setFollowUps] = useState([
@@ -136,12 +137,12 @@ export default function ResearchChat() {
 
   const handleSendMessage = async (textToSend) => {
     const text = (textToSend || inputPrompt).trim()
-    if (!text || sending) return
+    if ((!text && !attachedPdf) || sending) return
 
     const userMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
-      content: text,
+      content: attachedPdf ? (text || `Attached PDF: ${attachedPdf.name}`) : text,
       created_at: new Date().toISOString()
     }
     setMessages(prev => [...prev, userMessage])
@@ -165,15 +166,20 @@ export default function ResearchChat() {
         setSessions(prev => [created, ...prev])
       }
       if (!sessionId || sessionId === 'null' || sessionId === 'undefined') throw new Error('No valid chat session ID')
-      const res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: text })
-      })
+      let res
+      if (attachedPdf) {
+        const formData = new FormData()
+        formData.append('content', text || 'Please analyze the attached PDF.')
+        formData.append('file', attachedPdf)
+        res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages/upload`, { method: 'POST', body: formData })
+      } else {
+        res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: text }) })
+      }
 
       if (res.ok) {
         const assistantData = await res.json()
         setMessages(prev => [...prev, assistantData])
+        setAttachedPdf(null)
         if (assistantData.follow_up_suggestions) {
           setFollowUps(assistantData.follow_up_suggestions)
         }
@@ -314,27 +320,15 @@ export default function ResearchChat() {
           )}
 
           {/* Input Bar */}
-          <form 
-            className="chat-input-bar"
-            onSubmit={(e) => {
-              e.preventDefault()
-              handleSendMessage()
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Ask a scientific question, compare findings, or verify a hypothesis..."
-              value={inputPrompt}
-              onChange={e => setInputPrompt(e.target.value)}
-              disabled={sending || !sessionReady}
-            />
-            <button 
-              type="submit" 
-              className="btn btn-primary"
-              disabled={sending || !inputPrompt.trim() || !sessionReady}
-            >
-              Send Inquire ↵
-            </button>
+          <form className="chat-input-bar" onSubmit={(e) => { e.preventDefault(); handleSendMessage() }}>
+            <div className="chat-upload-controls">
+              <label className="pdf-upload-btn" title="Attach a PDF">📎 Upload PDF
+                <input type="file" accept="application/pdf,.pdf" hidden onChange={e => { const file=e.target.files?.[0]; if(file && file.size > 15*1024*1024) { alert('PDF must be 15 MB or smaller'); e.target.value=''; return; } if(file && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) { alert('Please select a PDF file'); e.target.value=''; return; } setAttachedPdf(file || null); e.target.value=''; }} disabled={sending || !sessionReady}/>
+              </label>
+              {attachedPdf && <div className="pdf-file-chip"><span>📄 {attachedPdf.name}</span><button type="button" onClick={() => setAttachedPdf(null)} aria-label="Remove attachment">×</button></div>}
+            </div>
+            <input type="text" placeholder="Ask a scientific question, compare findings, or verify a hypothesis..." value={inputPrompt} onChange={e => setInputPrompt(e.target.value)} disabled={sending || !sessionReady}/>
+            <button type="submit" className="btn btn-primary" disabled={sending || (!inputPrompt.trim() && !attachedPdf) || !sessionReady}>Send ↵</button>
           </form>
         </div>
 

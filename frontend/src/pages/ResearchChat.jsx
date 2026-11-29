@@ -2,9 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import './ResearchChat.css'
 
 const configuredApiBase = import.meta.env.VITE_API_URL || '/api'
-const API_BASE = configuredApiBase.replace(/\\/$/, '').endsWith('/api')
-  ? configuredApiBase.replace(/\\/$/, '')
-  : `${configuredApiBase.replace(/\\/$/, '')}/api`
+const trimmedApiBase = configuredApiBase.replace(/\\/+$/, '')
+const API_BASE = trimmedApiBase.endsWith('/api') ? trimmedApiBase : `${trimmedApiBase}/api`
 
 function renderInlineMarkdown(text) {
   const cleaned = String(text || '').replace(/\\\\\\*/g, '*');

@@ -127,7 +127,7 @@ Paper excerpt:
             "drug": str(data.get("drug") or "").strip(),
             "disease": str(data.get("disease") or "").strip(),
         }
-    except (AIConfigurationError, GroqConfigurationError):
+    except AIConfigurationError:
         raise
     except Exception as exc:
         raise EvidenceSynthesisError("The AI service could not identify the PDF research question.") from exc
@@ -180,8 +180,8 @@ Sources:
 {source_text}"""
 
     try:
-        response = _new_model().generate_content(prompt)
-        response_text = response.text or ""
+        response = _new_model()(prompt)
+        response_text = response or ""
         json_start = response_text.find("[")
         json_end = response_text.rfind("]") + 1
         if json_start < 0 or json_end <= json_start:
@@ -204,7 +204,7 @@ Sources:
                 "link": paper.get("link", ""),
                 "pmid": paper.get("pmid", ""),
             })
-    except (AIConfigurationError, GroqConfigurationError):
+    except AIConfigurationError:
         raise
     except Exception as exc:
         raise EvidenceSynthesisError("The AI service could not produce a source-linked evidence synthesis.") from exc

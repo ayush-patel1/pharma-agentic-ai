@@ -68,8 +68,8 @@
   border-radius: 50%;
 }
 
-.legend-dot.teal { background: var(--color-secondary); box-shadow: 0 0 6px var(--color-secondary); }
-.legend-dot.blue { background: var(--color-primary); box-shadow: 0 0 6px var(--color-primary); }
+.legend-dot.teal { background: #06B6D4; box-shadow: 0 0 6px #06B6D4; }
+.legend-dot.blue { background: #3B82F6; box-shadow: 0 0 6px #3B82F6; }
 .legend-dot.green { background: #10B981; box-shadow: 0 0 6px #10B981; }
 .legend-dot.violet { background: #8B5CF6; box-shadow: 0 0 6px #8B5CF6; }
 
@@ -110,13 +110,13 @@
 
 .node-shape.compound {
   fill: #083344;
-  stroke: var(--color-secondary);
+  stroke: #06B6D4;
   stroke-width: 2.5;
 }
 
 .node-shape.target {
   fill: #1e1b4b;
-  stroke: var(--color-primary);
+  stroke: #3B82F6;
   stroke-width: 2;
 }
 

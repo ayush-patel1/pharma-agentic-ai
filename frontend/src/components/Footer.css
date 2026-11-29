@@ -250,3 +250,19 @@
     gap: 0.75rem;
   }
 }
+
+.footer-redesign-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1.35fr;gap:2.5rem;align-items:start}.footer-brand-column,.footer-links-column,.footer-disclaimer-column{display:flex;flex-direction:column;gap:.8rem}.footer-links-column h3,.footer-disclaimer-column h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--color-text-muted);margin:0 0 .3rem;font-weight:700}.footer-links-column a{font-size:.875rem;color:var(--color-text-secondary);text-decoration:none;transition:color .2s}.footer-links-column a:hover{color:var(--color-primary)}.footer-disclaimer-column p{font-size:.8rem;color:var(--color-text-muted);line-height:1.65;margin:0}.footer-legal-link{font-size:.8rem;color:var(--color-text-muted);text-decoration:none}.footer-legal-link:hover{color:var(--color-text-secondary)}@media(max-width:900px){.footer-redesign-grid{grid-template-columns:1fr 1fr;gap:2rem}.footer-brand-column{grid-column:1/-1}}@media(max-width:600px){.footer-redesign-grid{grid-template-columns:1fr;gap:1.5rem}.footer-brand-column{grid-column:auto}}
+
+/* Footer contrast and layout correction */
+.site-footer{background:#f4f6fa!important;color:#243548!important;border-top:1px solid #d5dce5!important;box-shadow:0 -6px 24px rgba(30,50,70,.06)}
+.footer-main{padding:clamp(2rem,4vw,3.25rem) 0 2rem}
+.footer-redesign-grid{grid-template-columns:minmax(0,1.55fr) minmax(140px,.8fr) minmax(140px,.8fr) minmax(220px,1.25fr)!important;gap:clamp(1rem,3vw,2.5rem)!important}
+.footer-brand-column,.footer-links-column,.footer-disclaimer-column{min-width:0}
+.footer-logo-text{color:#182b3d!important}.footer-logo-text .accent{color:#527c76!important}
+.footer-tagline,.footer-disclaimer-column p{color:#43576a!important}
+.footer-links-column h3,.footer-disclaimer-column h3{color:#243b50!important}
+.footer-links-column a,.footer-legal-link{color:#40566b!important}.footer-links-column a:hover,.footer-legal-link:hover{color:#244b80!important}
+.footer-bottom{border-top:1px solid #d5dce5!important}.footer-copyright{color:#526579!important}
+.footer-bottom-inner{width:100%;min-width:0}
+@media(max-width:900px){.footer-redesign-grid{grid-template-columns:1fr 1fr!important}.footer-brand-column{grid-column:1/-1}}
+@media(max-width:600px){.footer-redesign-grid{grid-template-columns:1fr!important}.footer-brand-column{grid-column:auto}.footer-bottom-inner{align-items:flex-start!important}}

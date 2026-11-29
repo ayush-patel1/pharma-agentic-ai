@@ -1,32 +1,4 @@
 import { Link } from 'react-router-dom'
 import './Footer.css'
-
-export default function Footer() {
-  return (
-    <footer className="site-footer" aria-label="Site footer">
-      <div className="footer-main">
-        <div className="container footer-abstract-wrap">
-          <Link to="/" className="footer-brand-link" aria-label="NeuroRepurpose AI — home">
-            <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
-              <circle cx="18" cy="18" r="15" fill="none" stroke="#527c76" strokeWidth="1.4" />
-              <circle cx="18" cy="18" r="7" fill="#244b80" opacity=".9" />
-              <circle cx="18" cy="3" r="2.5" fill="#527c76" />
-              <circle cx="33" cy="18" r="2.5" fill="#9a7895" />
-            </svg>
-            <span className="footer-logo-text">Neuro<span className="accent">Repurpose</span><span className="tag">AI</span></span>
-          </Link>
-          <p className="footer-tagline">Advancing therapeutic discovery through evidence-driven exploration.</p>
-          <nav className="footer-abstract-links" aria-label="Footer navigation">
-            <Link to="/about">About</Link><Link to="/workspace">Research</Link><Link to="/reports">Reports</Link>
-          </nav>
-        </div>
-      </div>
-      <div className="footer-bottom">
-        <div className="container footer-bottom-inner">
-          <p className="footer-copyright">&copy; {new Date().getFullYear()} NeuroRepurpose AI. All rights reserved.</p>
-          <Link to="/about" className="footer-legal-link">Research disclaimer</Link>
-        </div>
-      </div>
-    </footer>
-  )
-}
+const platformLinks=[['Workspace','/workspace'],['Drug Analyzer','/analyzer'],['Evidence Matrix','/evidence'],['Research Chat','/chat'],['Target Graph','/graph'],['Reports','/reports']]
+export default function Footer(){return <footer className="site-footer" aria-label="Site footer"><div className="footer-main"><div className="container footer-redesign-grid"><div className="footer-brand-column"><Link to="/" className="footer-brand-link" aria-label="NeuroRepurpose AI — home"><svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#527c76" strokeWidth="1.4"/><circle cx="18" cy="18" r="7" fill="#244b80" opacity=".9"/><circle cx="18" cy="3" r="2.5" fill="#527c76"/><circle cx="33" cy="18" r="2.5" fill="#9a7895"/></svg><span className="footer-logo-text">Neuro<span className="accent">Repurpose</span><span className="tag">AI</span></span></Link><p className="footer-tagline">Precision Pharma Intelligence. Explore evidence, connect insights, and investigate new therapeutic possibilities.</p></div><div className="footer-links-column"><h3>Platform</h3>{platformLinks.map(([label,path])=><Link key={path} to={path}>{label}</Link>)}</div><div className="footer-links-column"><h3>Explore</h3><Link to="/about">About the project</Link><Link to="/workspace">Start exploring</Link><Link to="/reports">Research reports</Link></div><div className="footer-disclaimer-column"><h3>Research disclaimer</h3><p>NeuroRepurpose AI is an exploratory research tool. Its outputs are not medical advice and are not a substitute for clinical evaluation or expert review.</p></div></div></div><div className="footer-bottom"><div className="container footer-bottom-inner"><p className="footer-copyright">&copy; {new Date().getFullYear()} NeuroRepurpose AI. All rights reserved.</p><Link to="/about" className="footer-legal-link">About &amp; disclaimer</Link></div></div></footer>}

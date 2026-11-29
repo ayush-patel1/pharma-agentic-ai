@@ -1,3 +1,4 @@
+
 import logging
 import os
 from typing import Any, Dict, List, Optional, Tuple
@@ -15,32 +16,39 @@ def execute_chat_query(
     user_query: str,
     run_id: Optional[str] = None,
 ) -> Tuple[str, List[ChatCitationCard], List[str]]:
-    """Respond to the latest chat message using the active, source-grounded corpus."""
+    """Answer a research chat query using the active run's literature corpus."""
     papers: List[Dict[str, Any]] = []
-    drug, disease = "Target Compound", "Indication"
-    follow_ups = [
-        f"What are the main molecular targets of {drug}?",
-        f"Are there conflicting findings in the literature for {drug} in {disease}?",
-        f"What clinical phase is {drug} currently in for {disease}?",
-    ]
+    drug = "Target Compound"
+    disease = "Indication"
 
     db = SessionLocal()
     try:
         if run_id:
             run = db.query(ResearchRun).filter_by(id=run_id).first()
             if run:
-                drug, disease = run.drug, run.disease
+                drug = run.drug
+                disease = run.disease
                 papers = [
-                    {"pmid": r.pmid or r.id, "title": r.title, "abstract": r.abstract,
-                     "link": r.link, "journal": r.journal}
-                    for r in run.records
+                    {
+                        "pmid": record.pmid or record.id,
+                        "title": record.title,
+                        "abstract": record.abstract or "",
+                        "link": record.link or "",
+                        "journal": record.journal or "",
+                    }
+                    for record in run.records
                 ]
+
         past_messages = (
-            db.query(ChatMessage).filter_by(session_id=session_id)
-            .order_by(ChatMessage.created_at.asc()).all()
+            db.query(ChatMessage)
+            .filter_by(session_id=session_id)
+            .order_by(ChatMessage.created_at.asc())
+            .all()
         )
+
         conversation_context = "\n".join(
-            f"{m.role.upper()}: {m.content}" for m in past_messages[-8:]
+            f"{message.role.upper()}: {message.content}"
+            for message in past_messages[-8:]
         )
     finally:
         db.close()
@@ -51,75 +59,121 @@ def execute_chat_query(
         f"What clinical phase is {drug} currently in for {disease}?",
     ]
 
-    greeting = user_query.strip().lower()
-    if greeting in {"hi", "hey", "hello", "hey there", "good morning", "good afternoon",
-                    "good evening", "thanks", "thank you"}:
+    greeting_match = user_query.strip().lower() in {
+        "hi",
+        "hey",
+        "hello",
+        "hey there",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "thanks",
+        "thank you",
+    }
+
+    if greeting_match:
         return (
             f"Hello! I'm NeuroRepurpose AI, your literature-grounded research assistant. "
             f"I can help explore molecular targets, compare findings, examine study limitations, "
-            f"or discuss clinical evidence for {drug} and {disease}. What would you like to investigate?",
-            [], follow_ups,
+            f"or discuss clinical evidence for {drug} and {disease}. "
+            f"What would you like to investigate?",
+            [],
+            follow_ups,
         )
 
-    if any(k in user_query.lower() for k in ["search", "find papers", "look up", "recent studies", "new literature"]):
+    if any(
+        term in user_query.lower()
+        for term in (
+            "search",
+            "find papers",
+            "look up",
+            "recent studies",
+            "new literature",
+        )
+    ):
         try:
-            extra_papers = hybrid_search_literature(drug=drug, disease=disease, top_k=4)
+            extra_papers = hybrid_search_literature(
+                drug=drug,
+                disease=disease,
+                top_k=4,
+            )
             if extra_papers:
                 papers.extend(extra_papers)
         except Exception:
-            logger.exception("Additional literature search failed")
+            logger.exception("Literature retrieval for chat failed")
 
     citations: List[ChatCitationCard] = []
-    context_blocks = []
+    context_blocks: List[str] = []
+
     for idx, paper in enumerate(papers[:6], 1):
         ref_id = f"REF-{idx:02d}"
         source_id = paper.get("pmid") or f"DOC-{idx:02d}"
-        passage = paper.get("abstract", "")[:1200]
-        citations.append(ChatCitationCard(
-            ref_id=ref_id, source_id=source_id, title=paper.get("title", "Untitled source"),
-            passage=passage, link=paper.get("link", ""),
-        ))
-        context_blocks.append(
-            f"[{ref_id}] (PMID: {source_id}) {paper.get('title', 'Untitled source')}\nPassage: {passage}\n"
+        passage = (paper.get("abstract") or "")[:1200]
+
+        citations.append(
+            ChatCitationCard(
+                ref_id=ref_id,
+                source_id=str(source_id),
+                title=paper.get("title") or "Untitled source",
+                passage=passage,
+                link=paper.get("link") or "",
+            )
         )
 
-    context_str = "\n".join(context_blocks) if context_blocks else "No local research papers currently loaded in this session."
-    prompt = f"""You are NeuroRepurpose AI, a biomedical literature research assistant.
+        context_blocks.append(
+            f"[{ref_id}] (PMID: {source_id}) "
+            f"{paper.get('title', 'Untitled source')}\n"
+            f"Passage: {passage}\n"
+        )
 
-Respond to the user's latest message, not by repeating earlier answers.
-For greetings or casual messages, be conversational and brief.
-For scientific questions, use ONLY the research corpus below. Cite supported statements using [REF-01] etc.
-Do not invent citations, statistics, phases, cohort details, study findings, or mechanisms.
-Clearly distinguish human, animal, and in-vitro evidence. If the corpus lacks relevant evidence,
-say so plainly and do not infer unsupported clinical status. Never give medical advice.
-Format in clean Markdown: use paragraphs, concise headings and bullets when useful; use Markdown
-bold/italic syntax normally, without escaping it or displaying the markup literally.
+    context_str = "\n".join(context_blocks) or (
+        "No local research papers currently loaded in this session."
+    )
+
+    system_instruction = f"""You are NeuroRepurpose AI, a biomedical research assistant grounded strictly in the supplied research corpus.
+
+Rules:
+1. Answer the user's latest message directly and naturally.
+2. Handle greetings and small talk conversationally without forcing a scientific answer.
+3. For scientific claims, cite supplied sources using [REF-01], [REF-02], etc.
+4. If the corpus is insufficient, clearly say so. Do not fill gaps with unsupported knowledge.
+5. Never invent citations, PMIDs, findings, clinical phases, statistics, or study details.
+6. Clearly distinguish in vitro, animal, and human evidence.
+7. Do not provide medical advice.
+8. Format every substantive answer as polished Markdown: use concise headings, short paragraphs, bullets or numbered steps, and Markdown tables where useful.
+9. When appropriate, organize research answers as Executive Summary, Key Findings, Targets/Mechanism, Evidence, Repurposing Potential, Limitations, and References. Omit sections irrelevant to simple questions.
+10. Label evidence types (in-vitro, animal, observational human, clinical trial) explicitly when supported. Never overstate preliminary or computational evidence.
+11. Use compact Markdown tables for structured comparisons and quantitative data. Place citations beside supported claims using only the supplied [REF-XX] identifiers.
 
 Investigation: {drug} for {disease}
 
-Retrieved corpus:
+Available corpus:
 {context_str}
 
 Conversation history:
 {conversation_context}
 
-Latest user message:
+Latest user question:
 {user_query}"""
 
-    try:
-        if not os.getenv("GROQ_API_KEY"):
-            raise RuntimeError("GROQ_API_KEY is not configured")
-        response_text = groq_complete(
-            prompt,
-            system="You are NeuroRepurpose AI. Answer directly, naturally, and rigorously from supplied sources.",
+    response_text = ""
+
+    if os.environ.get("GROQ_API_KEY"):
+        try:
+            response_text = groq_complete(
+                system_instruction,
+                system="You are NeuroRepurpose AI, a careful literature-grounded biomedical research assistant.",
+            )
+        except Exception:
+            logger.exception("Groq chat generation failed")
+    else:
+        logger.error("GROQ_API_KEY is not configured for chat.")
+
+    if not response_text:
+        response_text = (
+            "I couldn't generate a reliable response right now. The AI generation service may be "
+            "temporarily unavailable or misconfigured. Please try again shortly. "
+            "I won't infer scientific findings without a reliable source-grounded response."
         )
-        if not response_text:
-            raise RuntimeError("The model returned an empty response")
-        return response_text, citations, follow_ups
-    except Exception as exc:
-        logger.warning("Chat response generation failed: %s", exc)
-        return (
-            "I couldn't generate a reliable answer at the moment. Please try again. "
-            "I won't substitute an unsupported scientific answer for source-grounded evidence.",
-            citations, follow_ups,
-        )
+
+    return response_text, citations, follow_ups

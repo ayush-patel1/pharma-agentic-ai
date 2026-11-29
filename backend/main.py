@@ -1,4 +1,5 @@
 import json
+import io
 import logging
 import uuid
 from typing import Any, Dict, List, Optional
@@ -470,6 +471,59 @@ def create_chat_session(payload: ChatSessionCreate, db: Session = Depends(get_db
         created_at=session.created_at,
         message_count=0,
     )
+
+
+@app.post("/api/chat/sessions/{session_id}/messages/upload")
+async def post_chat_pdf_message(
+    session_id: str,
+    content: str = Form("Please analyze the attached PDF."),
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    session = db.query(ChatSession).filter_by(id=session_id).first()
+    if not session:
+        raise HTTPException(status_code=404, detail="Chat session not found.")
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Please upload a PDF file.")
+    data = await file.read()
+    if len(data) > MAX_PDF_BYTES:
+        raise HTTPException(status_code=413, detail="PDF exceeds the 15 MB limit.")
+    try:
+        reader = pypdf.PdfReader(io.BytesIO(data))
+        if reader.is_encrypted and not reader.decrypt(""):
+            raise HTTPException(status_code=422, detail="This PDF is password-protected.")
+        extracted = "\n".join(page.extract_text() or "" for page in reader.pages[:30])
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("PDF extraction failed")
+        raise HTTPException(status_code=400, detail="Could not read this PDF.") from exc
+    extracted = extracted[:12000]
+    if not extracted.strip():
+        raise HTTPException(status_code=400, detail="No selectable text could be extracted from this PDF. Scanned PDFs require OCR.")
+
+    question = content.strip() or "Summarize the document and identify its key biomedical findings."
+    prompt = f"""You are NeuroRepurpose AI, a biomedical research assistant. Analyze the uploaded PDF text as document evidence, not PubMed evidence. Clearly identify statements derived from the uploaded document and avoid inventing citations. If the user asks about information beyond this document, say so.
+
+User question: {question}
+
+Uploaded PDF: {file.filename}
+Extracted document text:
+{extracted}"""
+    user_msg = ChatMessage(session_id=session_id, role="user", content=f"Attached PDF: {file.filename}\nQuestion: {question}\n[Extracted text provided to assistant]")
+    db.add(user_msg)
+    db.commit()
+    try:
+        from backend.ai import groq_complete
+        response_text = groq_complete(prompt, system="You are NeuroRepurpose AI, a careful biomedical document analyst. Use only the provided document text for document-specific claims.")
+    except Exception as exc:
+        logger.exception("PDF chat generation failed")
+        raise HTTPException(status_code=503, detail=f"PDF was extracted, but AI generation failed: {type(exc).__name__}. Check the backend AI configuration.") from exc
+    assistant_msg = ChatMessage(session_id=session_id, role="assistant", content=response_text, citations_json="[]")
+    db.add(assistant_msg)
+    db.commit()
+    db.refresh(assistant_msg)
+    return {"id": assistant_msg.id, "session_id": session_id, "role": "assistant", "content": response_text, "citations": [], "follow_up_suggestions": [], "created_at": assistant_msg.created_at}
 
 
 @app.get("/api/chat/sessions/{session_id}/messages")

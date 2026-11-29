@@ -1,28 +1,25 @@
 import { useState, useEffect, useRef } from 'react'
 import './ResearchChat.css'
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api'
+const configuredApiBase = import.meta.env.VITE_API_URL || '/api'
+const trimmedApiBase = configuredApiBase.replace(/\/+$/, '')
+const API_BASE = trimmedApiBase.endsWith('/api') ? trimmedApiBase : `${trimmedApiBase}/api`
 
 function renderInlineMarkdown(text) {
-  const cleaned = String(text || '').replace(/\\\\\\*/g, '*');
-  const tokens = cleaned.split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|`[^`]+`)/g);
-  return tokens.map((token, idx) => {
-    if (token.startsWith('**') && token.endsWith('**')) return <strong key={idx}>{token.slice(2, -2)}</strong>;
-    if (token.startsWith('*') && token.endsWith('*')) return <em key={idx}>{token.slice(1, -1)}</em>;
-    if (token.startsWith('`') && token.endsWith('`')) return <code key={idx}>{token.slice(1, -1)}</code>;
-    return token;
-  });
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g)
+  return parts.map((p,i) => p.startsWith('**') && p.endsWith('**') ? <strong key={i}>{p.slice(2,-2)}</strong> : p.startsWith('*') && p.endsWith('*') ? <em key={i}>{p.slice(1,-1)}</em> : p.startsWith('`') && p.endsWith('`') ? <code key={i}>{p.slice(1,-1)}</code> : p)
 }
-
 function renderMessageContent(content) {
-  const normalized = String(content || '').replace(/\\\\\\*/g, '*');
-  return normalized.split(/\\n\\n+/).map((block, idx) => {
-    const trimmed = block.trim();
-    if (!trimmed) return null;
-    if (/^[-•] /.test(trimmed)) return <ul key={idx}>{trimmed.split(/\\n/).map((line, li) => <li key={li}>{renderInlineMarkdown(line.replace(/^[-•] /, ''))}</li>)}</ul>;
-    if (/^>/.test(trimmed)) return <blockquote key={idx}>{renderInlineMarkdown(trimmed.replace(/^>\\s?/gm, ''))}</blockquote>;
-    return <p key={idx}>{renderInlineMarkdown(trimmed.replace(/\\n/g, ' '))}</p>;
-  });
+  const blocks = String(content || '').split(/\n\n+/);
+  return blocks.map((block,i) => { const t=block.trim(); if(!t) return null; const lines=t.split(/\n/);
+    if(lines.length>1 && lines[0].includes('|') && /^\|?\s*:?-{3,}/.test(lines[1])) { const cells=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim()); return <div className='markdown-table-wrap' key={i}><table className='markdown-table'><thead><tr>{cells(lines[0]).map((h,j)=><th key={j}>{renderInlineMarkdown(h)}</th>)}</tr></thead><tbody>{lines.slice(2).filter(r=>r.includes('|')).map((r,k)=><tr key={k}>{cells(r).map((v,j)=><td key={j}>{renderInlineMarkdown(v)}</td>)}</tr>)}</tbody></table></div> }
+    if(/^#{1,6}\s/.test(t)) return <h3 key={i}>{renderInlineMarkdown(t.replace(/^#{1,6}\s/,''))}</h3>;
+    if(/^[-*]\s/m.test(t)) return <ul key={i}>{lines.map((line,j)=>/^[-*]\s/.test(line)?<li key={j}>{renderInlineMarkdown(line.replace(/^[-*]\s/,''))}</li>:null)}</ul>;
+    if(/^\d+[.)]\s/m.test(t)) return <ol key={i}>{lines.map((line,j)=>/^\d+[.)]\s/.test(line)?<li key={j}>{renderInlineMarkdown(line.replace(/^\d+[.)]\s/,''))}</li>:null)}</ol>;
+    if(/^>/.test(t)) return <blockquote key={i}>{renderInlineMarkdown(t.replace(/^>\s?/gm,''))}</blockquote>;
+    if(/^```/.test(t)) return <pre key={i}><code>{t.replace(/^```[^\n]*\n?/, '').replace(/```$/,'')}</code></pre>;
+    if(/^---+$/.test(t)) return <hr key={i}/>;
+    return <p key={i}>{renderInlineMarkdown(t.replace(/\n/g,' '))}</p>; });
 }
 
 export default function ResearchChat() {
@@ -30,14 +27,13 @@ export default function ResearchChat() {
   const [activeSessionId, setActiveSessionId] = useState(null)
   const [messages, setMessages] = useState([])
   const [inputPrompt, setInputPrompt] = useState('')
+  const [attachedPdf, setAttachedPdf] = useState(null)
   const [sending, setSending] = useState(false)
   const [selectedCitation, setSelectedCitation] = useState(null)
-  const [followUps, setFollowUps] = useState([
-    'What are the primary molecular targets reported in the literature?',
-    'What are the main contradictions or paradoxes noted in these papers?',
-    'What clinical phase or human cohort evidence exists for this drug?',
-  ])
+  const [followUps, setFollowUps] = useState([])
   const messagesEndRef = useRef(null)
+  const sessionIdRef = useRef(null)
+  const [sessionReady, setSessionReady] = useState(false)\n  const [projects, setProjects] = useState([])\n  const [selectedProjectId, setSelectedProjectId] = useState('default')\n  const [showProjectForm, setShowProjectForm] = useState(false)\n  const [newProjectName, setNewProjectName] = useState('')
 
   useEffect(() => {
     loadSessions()
@@ -53,14 +49,16 @@ export default function ResearchChat() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, sending])
 
-  const loadSessions = async () => {
+  const loadProjects = async () => {\n    try {\n      const res = await fetch(`${API_BASE}/projects`)\n      if (res.ok) setProjects(await res.json())\n    } catch (err) { console.warn('Error loading projects:', err) }\n  }\n\n  const createProjectForChat = async (e) => {\n    e.preventDefault()\n    if (!newProjectName.trim()) return\n    try {\n      const res = await fetch(`${API_BASE}/projects`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newProjectName.trim(), description: 'Created from Research Chat' }) })\n      if (!res.ok) throw new Error('Project creation failed')\n      const project = await res.json()\n      setProjects(prev => [...prev, project])\n      setSelectedProjectId(project.id)\n      setNewProjectName('')\n      setShowProjectForm(false)\n      await createNewSession('New research conversation', project.id)\n    } catch (err) { console.warn(err); alert('Could not create project. Please try again.') }\n  }\n\n  const loadSessions = async () => {
     try {
       const res = await fetch(`${API_BASE}/chat/sessions`)
       if (res.ok) {
         const data = await res.json()
         setSessions(data)
-        if (data.length > 0) {
+        if (data.length > 0 && data[0]?.id) {
+          sessionIdRef.current = data[0].id
           setActiveSessionId(data[0].id)
+          setSessionReady(true)
           return
         }
       }
@@ -68,20 +66,23 @@ export default function ResearchChat() {
       console.warn('Error loading chat sessions:', err)
     }
     // Create first session if none exists
-    createNewSession('Metformin & Alzheimer Hypothesis Exploration')
+    await createNewSession('Metformin & Alzheimer Hypothesis Exploration')
   }
 
-  const createNewSession = async (title = 'New Research Chat Session') => {
+  const createNewSession = async (title = 'New Research Chat Session', projectId = selectedProjectId) => {
+    setSessionReady(false)
     try {
       const res = await fetch(`${API_BASE}/chat/sessions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, project_id: 'default' })
+        body: JSON.stringify({ title, project_id: projectId })
       })
       if (res.ok) {
         const newSession = await res.json()
         setSessions(prev => [newSession, ...prev])
+        sessionIdRef.current = newSession.id
         setActiveSessionId(newSession.id)
+        setSessionReady(true)
         setMessages([
           {
             id: 'welcome-msg',
@@ -92,10 +93,10 @@ export default function ResearchChat() {
         ])
       }
     } catch (err) {
-      console.warn('Fallback local session creation:', err)
-      const mockId = 'local-session-01'
-      setSessions([{ id: mockId, title: 'Local Research Session', message_count: 1 }])
-      setActiveSessionId(mockId)
+      console.warn('Chat session creation failed:', err)
+      sessionIdRef.current = null
+      setActiveSessionId(null)
+      setSessionReady(false)
       setMessages([
         {
           id: 'welcome-msg',
@@ -132,12 +133,12 @@ export default function ResearchChat() {
 
   const handleSendMessage = async (textToSend) => {
     const text = (textToSend || inputPrompt).trim()
-    if (!text || sending) return
+    if ((!text && !attachedPdf) || sending) return
 
     const userMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
-      content: text,
+      content: attachedPdf ? (text || `Attached PDF: ${attachedPdf.name}`) : text,
       created_at: new Date().toISOString()
     }
     setMessages(prev => [...prev, userMessage])
@@ -145,18 +146,37 @@ export default function ResearchChat() {
     setSending(true)
 
     try {
-      const res = await fetch(`${API_BASE}/chat/sessions/${activeSessionId}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: text })
-      })
+      let sessionId = sessionIdRef.current || activeSessionId
+      if (!sessionId) {
+        const sessionRes = await fetch(`${API_BASE}/chat/sessions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'Research Chat Session', project_id: selectedProjectId })
+        })
+        if (!sessionRes.ok) throw new Error(`Session creation failed (${sessionRes.status})`)
+        const created = await sessionRes.json()
+        sessionId = created?.id
+        if (!sessionId) throw new Error('Session response did not include an ID')
+        sessionIdRef.current = sessionId
+        setActiveSessionId(sessionId)
+        setSessions(prev => [created, ...prev])
+      }
+      if (!sessionId || sessionId === 'null' || sessionId === 'undefined') throw new Error('No valid chat session ID')
+      let res
+      if (attachedPdf) {
+        const formData = new FormData()
+        formData.append('content', text || 'Please analyze the attached PDF.')
+        formData.append('file', attachedPdf)
+        res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages/upload`, { method: 'POST', body: formData })
+      } else {
+        res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: text }) })
+      }
 
       if (res.ok) {
         const assistantData = await res.json()
         setMessages(prev => [...prev, assistantData])
-        if (assistantData.follow_up_suggestions) {
-          setFollowUps(assistantData.follow_up_suggestions)
-        }
+        setAttachedPdf(null)
+        setFollowUps([])
       } else {
         throw new Error(`Server returned ${res.status}`)
       }
@@ -185,7 +205,7 @@ export default function ResearchChat() {
             <button 
               type="button" 
               className="btn btn-secondary btn-sm"
-              onClick={() => createNewSession(`Research Session ${sessions.length + 1}`)}
+              onClick={() => createNewSession(`Research Session ${sessions.length + 1}`, selectedProjectId)}
             >
               + New
             </button>
@@ -274,47 +294,16 @@ export default function ResearchChat() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Follow-Up Suggestion Chips */}
-          {followUps.length > 0 && (
-            <div className="follow-ups-bar">
-              <span className="follow-ups-label">Suggested Inquiries:</span>
-              <div className="follow-ups-chips">
-                {followUps.map((q, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    className="follow-up-chip"
-                    onClick={() => handleSendMessage(q)}
-                  >
-                    {q} ➔
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Input Bar */}
-          <form 
-            className="chat-input-bar"
-            onSubmit={(e) => {
-              e.preventDefault()
-              handleSendMessage()
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Ask a scientific question, compare findings, or verify a hypothesis..."
-              value={inputPrompt}
-              onChange={e => setInputPrompt(e.target.value)}
-              disabled={sending}
-            />
-            <button 
-              type="submit" 
-              className="btn btn-primary"
-              disabled={sending || !inputPrompt.trim()}
-            >
-              Send Inquire ↵
-            </button>
+          <form className="chat-input-bar" onSubmit={(e) => { e.preventDefault(); handleSendMessage() }}>
+            <div className="chat-upload-controls">
+              <label className="pdf-upload-btn" title="Attach a PDF">📎 Upload PDF
+                <input type="file" accept="application/pdf,.pdf" hidden onChange={e => { const file=e.target.files?.[0]; if(file && file.size > 15*1024*1024) { alert('PDF must be 15 MB or smaller'); e.target.value=''; return; } if(file && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) { alert('Please select a PDF file'); e.target.value=''; return; } setAttachedPdf(file || null); e.target.value=''; }} disabled={sending || !sessionReady}/>
+              </label>
+              {attachedPdf && <div className="pdf-file-chip"><span>📄 {attachedPdf.name}</span><button type="button" onClick={() => setAttachedPdf(null)} aria-label="Remove attachment">×</button></div>}
+            </div>
+            <input type="text" placeholder="Ask a scientific question, compare findings, or verify a hypothesis..." value={inputPrompt} onChange={e => setInputPrompt(e.target.value)} disabled={sending || !sessionReady}/>
+            <button type="submit" className="btn btn-primary" disabled={sending || (!inputPrompt.trim() && !attachedPdf) || !sessionReady}>Send ↵</button>
           </form>
         </div>
 

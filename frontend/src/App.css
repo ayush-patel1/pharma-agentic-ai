@@ -20,3 +20,12 @@
   color: var(--color-primary);
   text-transform: uppercase;
 }
+
+/* Visibility, contrast and overflow safeguards across routes */
+html,body,#root,.app{width:100%;max-width:100%;overflow-x:clip}
+.main-content{min-width:0;width:100%}
+.container{min-width:0}
+img,svg,video,canvas{max-width:100%}
+button,a,input,textarea,select{font:inherit}
+:focus-visible{outline:2px solid #4b83c8!important;outline-offset:3px}
+@media(max-width:640px){.container{padding-left:1rem;padding-right:1rem}.main-content{padding-top:72px}}

@@ -131,7 +131,7 @@ Paper excerpt:
             "drug": str(data.get("drug") or "").strip(),
             "disease": str(data.get("disease") or "").strip(),
         }
-    except AIConfigurationError:
+    except (AIConfigurationError, GroqConfigurationError):
         raise
     except Exception as exc:
         raise EvidenceSynthesisError("The AI service could not identify the PDF research question.") from exc
@@ -208,7 +208,7 @@ Sources:
                 "link": paper.get("link", ""),
                 "pmid": paper.get("pmid", ""),
             })
-    except AIConfigurationError:
+    except (AIConfigurationError, GroqConfigurationError):
         raise
     except Exception as exc:
         raise EvidenceSynthesisError("The AI service could not produce a source-linked evidence synthesis.") from exc

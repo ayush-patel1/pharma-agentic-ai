@@ -214,7 +214,7 @@ Sources:
                     time_accelerated_years=data.get("time_accelerated_years", 4.5),
                 )
         except Exception as exc:
-            logger.warning("Gemini evidence extraction failed, applying deterministic fallback: %s", exc)
+            logger.warning("Groq evidence extraction failed, applying deterministic fallback: %s", exc)
 
     # Deterministic Rule-Based Extraction Fallback (produces genuine citations from actual source text)
     if not synthesis:

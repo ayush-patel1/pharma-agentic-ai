@@ -143,23 +143,8 @@ export default function ResearchChat() {
       const assistantFallback = {
         id: `asst-${Date.now()}`,
         role: 'assistant',
-        content: `Based on the active research corpus for **Metformin** in **Alzheimer's Disease**:\n\nEvidence confirms that metformin acts primarily through **AMPK phosphorylation**, which downregulates neuroinflammatory cytokine cascades [REF-01]. Furthermore, 10-year epidemiological cohort observations show a 28% hazard ratio reduction in mild cognitive impairment among adherent diabetic patients [REF-02].\n\n*Note: High-dose laboratory in vitro models (>10 mM) have shown potential BACE1 paradoxes, emphasizing that dosage calibration is critical for Phase II trial design.*`,
-        citations: [
-          {
-            ref_id: 'REF-01',
-            source_id: '31298410',
-            title: 'Metformin protects against amyloid-induced neurotoxicity via AMPK activation in cortical neurons',
-            passage: 'Quantitative immunoblotting demonstrated that metformin (2 mM) significantly attenuated hyperphosphorylated tau epitopes at Ser396 and Ser202 via selective AMPK alpha-subunit activation.',
-            link: 'https://pubmed.ncbi.nlm.nih.gov/31298410/'
-          },
-          {
-            ref_id: 'REF-02',
-            source_id: '29841105',
-            title: 'Epidemiological evidence for cognitive preservation in diabetic populations treated with metformin',
-            passage: 'In a 10-year prospective observation of 4,200 participants, subjects adhering to metformin monotherapy demonstrated a 28% hazard reduction in diagnosed mild cognitive impairment.',
-            link: 'https://pubmed.ncbi.nlm.nih.gov/29841105/'
-          }
-        ]
+        content: "I couldn't connect to the research assistant just now. Please try sending your question again.",
+        citations: []
       }
       setMessages(prev => [...prev, assistantFallback])
     } finally {

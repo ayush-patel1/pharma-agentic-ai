@@ -1,6 +1,6 @@
+
 import logging
 import os
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from backend.ai import groq_complete
@@ -20,11 +20,6 @@ def execute_chat_query(
     papers: List[Dict[str, Any]] = []
     drug = "Target Compound"
     disease = "Indication"
-    follow_ups = [
-        f"What are the main molecular targets of {drug}?",
-        f"Are there conflicting findings in the literature for {drug} in {disease}?",
-        f"What clinical phase is {drug} currently in for {disease}?",
-    ]
 
     db = SessionLocal()
     try:
@@ -50,9 +45,10 @@ def execute_chat_query(
             .order_by(ChatMessage.created_at.asc())
             .all()
         )
+
         conversation_context = "\n".join(
             f"{message.role.upper()}: {message.content}"
-            for message in past_messages[-6:]
+            for message in past_messages[-8:]
         )
     finally:
         db.close()
@@ -64,21 +60,43 @@ def execute_chat_query(
     ]
 
     greeting_match = user_query.strip().lower() in {
-        "hi", "hey", "hello", "hey there", "good morning",
-        "good afternoon", "good evening", "thanks", "thank you",
+        "hi",
+        "hey",
+        "hello",
+        "hey there",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "thanks",
+        "thank you",
     }
+
     if greeting_match:
         return (
             f"Hello! I'm NeuroRepurpose AI, your literature-grounded research assistant. "
             f"I can help explore molecular targets, compare findings, examine study limitations, "
-            f"or discuss clinical evidence for {drug} and {disease}. What would you like to investigate?",
+            f"or discuss clinical evidence for {drug} and {disease}. "
+            f"What would you like to investigate?",
             [],
             follow_ups,
         )
 
-    if any(term in user_query.lower() for term in ("search", "find papers", "look up", "recent studies", "new literature")):
+    if any(
+        term in user_query.lower()
+        for term in (
+            "search",
+            "find papers",
+            "look up",
+            "recent studies",
+            "new literature",
+        )
+    ):
         try:
-            extra_papers = hybrid_search_literature(drug=drug, disease=disease, top_k=4)
+            extra_papers = hybrid_search_literature(
+                drug=drug,
+                disease=disease,
+                top_k=4,
+            )
             if extra_papers:
                 papers.extend(extra_papers)
         except Exception:
@@ -86,10 +104,12 @@ def execute_chat_query(
 
     citations: List[ChatCitationCard] = []
     context_blocks: List[str] = []
+
     for idx, paper in enumerate(papers[:6], 1):
         ref_id = f"REF-{idx:02d}"
         source_id = paper.get("pmid") or f"DOC-{idx:02d}"
-        passage = (paper.get("abstract") or "")[:600]
+        passage = (paper.get("abstract") or "")[:1200]
+
         citations.append(
             ChatCitationCard(
                 ref_id=ref_id,
@@ -99,12 +119,16 @@ def execute_chat_query(
                 link=paper.get("link") or "",
             )
         )
+
         context_blocks.append(
-            f"[{ref_id}] (PMID: {source_id}) {paper.get('title', 'Untitled source')}\n"
+            f"[{ref_id}] (PMID: {source_id}) "
+            f"{paper.get('title', 'Untitled source')}\n"
             f"Passage: {passage}\n"
         )
 
-    context_str = "\n".join(context_blocks) or "No local research papers currently loaded in this session."
+    context_str = "\n".join(context_blocks) or (
+        "No local research papers currently loaded in this session."
+    )
 
     system_instruction = f"""You are NeuroRepurpose AI, a biomedical research assistant grounded strictly in the supplied research corpus.
 
@@ -116,21 +140,24 @@ Rules:
 5. Never invent citations, PMIDs, findings, clinical phases, statistics, or study details.
 6. Clearly distinguish in vitro, animal, and human evidence.
 7. Do not provide medical advice.
-8. Format every substantive answer as polished Markdown: use a concise heading hierarchy (## / ###), short paragraphs, bullets or numbered steps, and Markdown tables for comparisons or quantitative data where useful. Do not emit giant paragraphs or raw tool dumps.
-9. When appropriate, organize research answers as Executive Summary, Key Findings, Targets/Mechanism, Evidence, Repurposing Potential, Limitations, and References; omit sections irrelevant to simple questions.
+8. Format every substantive answer as polished Markdown: use concise headings, short paragraphs, bullets or numbered steps, and Markdown tables where useful.
+9. When appropriate, organize research answers as Executive Summary, Key Findings, Targets/Mechanism, Evidence, Repurposing Potential, Limitations, and References. Omit sections irrelevant to simple questions.
 10. Label evidence types (in-vitro, animal, observational human, clinical trial) explicitly when supported. Never overstate preliminary or computational evidence.
-11. Use Markdown table syntax for structured comparisons and data; keep tables compact. Format citations beside the claims they support using only the supplied [REF-XX] identifiers.
+11. Use compact Markdown tables for structured comparisons and quantitative data. Place citations beside supported claims using only the supplied [REF-XX] identifiers.
 
 Investigation: {drug} for {disease}
+
 Available corpus:
 {context_str}
 
 Conversation history:
 {conversation_context}
 
-Latest user question: {user_query}"""
+Latest user question:
+{user_query}"""
 
     response_text = ""
+
     if os.environ.get("GROQ_API_KEY"):
         try:
             response_text = groq_complete(

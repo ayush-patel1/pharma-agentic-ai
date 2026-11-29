@@ -5,7 +5,8 @@ import Footer from './components/Footer'
 import './App.css'
 import './design-system.css'
 
-// Keep one shared clinical design system and let each route own its layout.
+// Load every route stylesheet before the shared theme. This prevents lazy-loaded
+// page CSS from changing colors, surfaces, or typography partway down a page.
 import './pages/Home.css'
 import './pages/About.css'
 import './pages/Workspace.css'
@@ -14,6 +15,11 @@ import './pages/EvidenceExplorer.css'
 import './pages/ResearchChat.css'
 import './pages/KnowledgeGraph.css'
 import './pages/ReportsPage.css'
+
+// Keep this last: it is the single source of truth for visual tokens and surfaces.
+import './clay-theme.css'
+import './home-page-fix.css'
+import './route-theme-fix.css'
 
 const Home = lazy(() => import('./pages/Home'))
 const About = lazy(() => import('./pages/About'))
@@ -28,10 +34,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="app">
-        <a className="skip-link" href="#main-content">Skip to main content</a>
         <Navbar />
         <main id="main-content" className="main-content">
-          <Suspense fallback={<div className="route-loading" role="status" aria-live="polite">Loading workspace…</div>}>
+          <Suspense fallback={<div className="route-loading" role="status">Loading workspace…</div>}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<About />} />

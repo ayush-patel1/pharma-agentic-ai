@@ -30,11 +30,7 @@ export default function ResearchChat() {
   const [attachedPdf, setAttachedPdf] = useState(null)
   const [sending, setSending] = useState(false)
   const [selectedCitation, setSelectedCitation] = useState(null)
-  const [followUps, setFollowUps] = useState([
-    'What are the primary molecular targets reported in the literature?',
-    'What are the main contradictions or paradoxes noted in these papers?',
-    'What clinical phase or human cohort evidence exists for this drug?',
-  ])
+  const [followUps, setFollowUps] = useState([])
   const messagesEndRef = useRef(null)
   const sessionIdRef = useRef(null)
   const [sessionReady, setSessionReady] = useState(false)
@@ -180,9 +176,7 @@ export default function ResearchChat() {
         const assistantData = await res.json()
         setMessages(prev => [...prev, assistantData])
         setAttachedPdf(null)
-        if (assistantData.follow_up_suggestions) {
-          setFollowUps(assistantData.follow_up_suggestions)
-        }
+        setFollowUps([])
       } else {
         throw new Error(`Server returned ${res.status}`)
       }
@@ -299,25 +293,6 @@ export default function ResearchChat() {
             )}
             <div ref={messagesEndRef} />
           </div>
-
-          {/* Follow-Up Suggestion Chips */}
-          {followUps.length > 0 && (
-            <div className="follow-ups-bar">
-              <span className="follow-ups-label">Suggested Inquiries:</span>
-              <div className="follow-ups-chips">
-                {followUps.map((q, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    className="follow-up-chip"
-                    onClick={() => handleSendMessage(q)}
-                  >
-                    {q} ➔
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Input Bar */}
           <form className="chat-input-bar" onSubmit={(e) => { e.preventDefault(); handleSendMessage() }}>

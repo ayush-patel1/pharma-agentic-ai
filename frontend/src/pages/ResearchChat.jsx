@@ -5,28 +5,7 @@ const configuredApiBase = import.meta.env.VITE_API_URL || '/api'
 const trimmedApiBase = configuredApiBase.replace(/\/+$/, '')
 const API_BASE = trimmedApiBase.endsWith('/api') ? trimmedApiBase : `${trimmedApiBase}/api`
 
-function renderInlineMarkdown(text) {
-  const cleaned = String(text || '').replace(/\\\\\\*/g, '*');
-  const tokens = cleaned.split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|`[^`]+`)/g);
-  return tokens.map((token, idx) => {
-    if (token.startsWith('**') && token.endsWith('**')) return <strong key={idx}>{token.slice(2, -2)}</strong>;
-    if (token.startsWith('*') && token.endsWith('*')) return <em key={idx}>{token.slice(1, -1)}</em>;
-    if (token.startsWith('`') && token.endsWith('`')) return <code key={idx}>{token.slice(1, -1)}</code>;
-    return token;
-  });
-}
-
-function renderMessageContent(content) {
-  const normalized = String(content || '').replace(/\\\\\\*/g, '*');
-  return normalized.split(/\\n\\n+/).map((block, idx) => {
-    const trimmed = block.trim();
-    if (!trimmed) return null;
-    if (/^[-•] /.test(trimmed)) return <ul key={idx}>{trimmed.split(/\\n/).map((line, li) => <li key={li}>{renderInlineMarkdown(line.replace(/^[-•] /, ''))}</li>)}</ul>;
-    if (/^>/.test(trimmed)) return <blockquote key={idx}>{renderInlineMarkdown(trimmed.replace(/^>\\s?/gm, ''))}</blockquote>;
-    return <p key={idx}>{renderInlineMarkdown(trimmed.replace(/\\n/g, ' '))}</p>;
-  });
-}
-
+function renderInlineMarkdown(text) {\n  const tokens = String(text || '').split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|`[^`]+`)/g);\n  return tokens.map((t,i) => t.startsWith('**') && t.endsWith('**') ? <strong key={i}>{t.slice(2,-2)}</strong> : t.startsWith('*') && t.endsWith('*') ? <em key={i}>{t.slice(1,-1)}</em> : t.startsWith('`') && t.endsWith('`') ? <code key={i}>{t.slice(1,-1)}</code> : t);\n}\nfunction renderMessageContent(content) {\n  const blocks = String(content || '').split(/\\n\\n+/);\n  return blocks.map((block,i) => { const t=block.trim(); if(!t) return null;\n    if(/^#{1,6}\\s/.test(t)) return <h3 key={i}>{renderInlineMarkdown(t.replace(/^#{1,6}\\s/,''))}</h3>;\n    if(/^[-*]\\s/m.test(t)) return <ul key={i}>{t.split(/\\n/).map((line,j)=><li key={j}>{renderInlineMarkdown(line.replace(/^[-*]\\s/,''))}</li>)}</ul>;\n    if(/^\\d+[.)]\\s/m.test(t)) return <ol key={i}>{t.split(/\\n/).map((line,j)=><li key={j}>{renderInlineMarkdown(line.replace(/^\\d+[.)]\\s/,''))}</li>)}</ol>;\n    if(/^>/.test(t)) return <blockquote key={i}>{renderInlineMarkdown(t.replace(/^>\\s?/gm,''))}</blockquote>;\n    if(t.includes('|')) return <pre key={i} className='markdown-table-text'>{t}</pre>;\n    return <p key={i}>{renderInlineMarkdown(t.replace(/\\n/g,' '))}</p>; });\n}\n
 export default function ResearchChat() {
   const [sessions, setSessions] = useState([])
   const [activeSessionId, setActiveSessionId] = useState(null)

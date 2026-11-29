@@ -1,0 +1,83 @@
+/* Route consistency layer — inspired by the homepage's soft clay/pastel surfaces.
+   Deliberately scoped to interior routes; homepage styling remains untouched. */
+:root {
+  --route-ground: #f1f2fa;
+  --route-ink: #383139;
+  --route-muted: #514852;
+  --route-surface: #fffdf7;
+  --route-border: #e2dce9;
+  --route-lilac: #ded0f9;
+  --route-mint: #c0efdc;
+  --route-pink: #f6a3ca;
+  --route-blue: #c5e5fb;
+  --route-yellow: #f9e7a8;
+}
+.workspace-page,.analyzer-page,.evidence-page,.chat-page,.graph-page,.reports-page {
+  color:var(--route-ink); min-width:0;
+}
+.workspace-page > .container,.analyzer-page > .container,.evidence-page > .container,
+.graph-page > .container,.reports-page > .container {
+  width:min(calc(100% - 40px),1280px); margin-inline:auto;
+}
+.workspace-header h1,.analyzer-header h1,.evidence-header h1,.graph-header h1,.reports-header h1 {
+  color:var(--route-ink); letter-spacing:-.035em; line-height:1.12;
+}
+.workspace-header p,.analyzer-header p,.evidence-header p,.graph-header p,.reports-header p {
+  color:var(--route-muted); line-height:1.65;
+}
+.workspace-page .metric-panel,.workspace-page .hub-card,.workspace-page .runs-history-card,
+.analyzer-page .input-card,.analyzer-page .result-card,.evidence-page .investigation-target-banner,
+.evidence-page .evidence-card,.graph-page .graph-canvas-card,.graph-page .node-details-card,
+.reports-page .runs-archive-sidebar,.reports-page .report-content-card,
+.chat-page .chat-sidebar,.chat-page .chat-main-card {
+  background:var(--route-surface); border:1px solid var(--route-border);
+  border-radius:26px; box-shadow:0 8px 24px rgba(70,55,90,.055);
+}
+.workspace-page .metric-panel,.workspace-page .hub-card,.workspace-page .runs-history-card,
+.analyzer-page .input-card,.graph-page .graph-canvas-card,.reports-page .runs-archive-sidebar {
+  color:var(--route-ink);
+}
+.workspace-page .hub-card:hover,.workspace-page .metric-panel:hover {
+  transform:translateY(-2px); border-color:#cbb8e8;
+  box-shadow:0 12px 30px rgba(70,55,90,.09);
+}
+.workspace-page button,.analyzer-page button,.evidence-page button,.graph-page button,
+.reports-page button,.chat-page button {
+  transition:background-color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.workspace-page input,.workspace-page textarea,.analyzer-page input,.analyzer-page textarea,
+.analyzer-page select,.evidence-page input,.evidence-page select,.chat-page textarea,
+.chat-page input,.reports-page select {
+  background:#fffdf7; color:var(--route-ink); border-color:var(--route-border);
+  border-radius:14px;
+}
+.workspace-page input:focus,.workspace-page textarea:focus,.analyzer-page input:focus,
+.analyzer-page textarea:focus,.analyzer-page select:focus,.evidence-page input:focus,
+.evidence-page select:focus,.chat-page textarea:focus,.chat-page input:focus {
+  outline:3px solid rgba(190,170,230,.35); outline-offset:1px;
+}
+.workspace-page .metric-panel,.workspace-page .hub-card,.workspace-page .runs-history-card,
+.analyzer-page .input-card,.analyzer-page .result-card,.evidence-page .evidence-card,
+.graph-page .graph-canvas-card,.reports-page .report-content-card {
+  padding:clamp(18px,2.2vw,30px);
+}
+.chat-page .chat-sidebar,.chat-page .chat-main-card {overflow:hidden}
+.chat-page .session-tab-btn.active,.graph-page .compound-tab-btn.active {
+  background:#eee8f8; border-color:#cbb8e8; color:#65436c; box-shadow:none;
+}
+.chat-page .session-tab-btn:hover,.graph-page .compound-tab-btn:hover {
+  background:#f6f0fb; border-color:#e2dce9;
+}
+.interactive-svg-container {background:#f7f5fc!important;border-color:var(--route-border)!important;border-radius:22px}
+@media(max-width:900px){
+ .workspace-metrics-grid,.action-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chat-container,.reports-layout-grid{grid-template-columns:1fr}
+ .chat-page{height:auto;min-height:calc(100vh - 80px)}
+ .chat-container{height:auto}
+}
+@media(max-width:600px){
+ .workspace-metrics-grid,.action-hub-grid{grid-template-columns:1fr}
+ .workspace-header,.evidence-header,.graph-header,.reports-header{flex-direction:column}
+ .workspace-page > .container,.analyzer-page > .container,.evidence-page > .container,
+ .graph-page > .container,.reports-page > .container{width:calc(100% - 24px)}
+}

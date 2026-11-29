@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from html import escape
 from typing import Dict, List
 
-import google.generativeai as genai
+from backend.ai import groq_complete, AIConfigurationError
 
 
 class PubMedSearchError(Exception):
@@ -23,12 +23,9 @@ class EvidenceSynthesisError(Exception):
 
 
 def _new_model():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise AIConfigurationError("GEMINI_API_KEY is not configured.")
-    genai.configure(api_key=api_key)
-    return genai.GenerativeModel("gemini-2.5-flash")
-
+    if not os.environ.get("GROQ_API_KEY"):
+        raise AIConfigurationError("GROQ_API_KEY is not configured.")
+    return groq_complete
 
 def search_pubmed_papers(drug: str, disease: str, top_k: int = 5) -> List[Dict]:
     """Find PubMed records that mention both research terms in their title or abstract."""
@@ -120,8 +117,7 @@ Return only a JSON object with string values for "drug" and "disease". If either
 Paper excerpt:
 {text[:12000]}"""
     try:
-        response = _new_model().generate_content(prompt)
-        response_text = response.text or ""
+        response_text = _new_model()(prompt)
         json_start = response_text.find("{")
         json_end = response_text.rfind("}") + 1
         if json_start < 0 or json_end <= json_start:

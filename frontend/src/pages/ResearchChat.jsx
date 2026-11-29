@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import './ResearchChat.css'
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api'
+const configuredApiBase = import.meta.env.VITE_API_URL || '/api'
+const API_BASE = configuredApiBase.replace(/\\/$/, '').endsWith('/api')
+  ? configuredApiBase.replace(/\\/$/, '')
+  : `${configuredApiBase.replace(/\\/$/, '')}/api`
 
 function renderInlineMarkdown(text) {
   const cleaned = String(text || '').replace(/\\\\\\*/g, '*');
@@ -38,6 +41,8 @@ export default function ResearchChat() {
     'What clinical phase or human cohort evidence exists for this drug?',
   ])
   const messagesEndRef = useRef(null)
+  const sessionIdRef = useRef(null)
+  const [sessionReady, setSessionReady] = useState(false)
 
   useEffect(() => {
     loadSessions()
@@ -59,8 +64,10 @@ export default function ResearchChat() {
       if (res.ok) {
         const data = await res.json()
         setSessions(data)
-        if (data.length > 0) {
+        if (data.length > 0 && data[0]?.id) {
+          sessionIdRef.current = data[0].id
           setActiveSessionId(data[0].id)
+          setSessionReady(true)
           return
         }
       }
@@ -68,10 +75,11 @@ export default function ResearchChat() {
       console.warn('Error loading chat sessions:', err)
     }
     // Create first session if none exists
-    createNewSession('Metformin & Alzheimer Hypothesis Exploration')
+    await createNewSession('Metformin & Alzheimer Hypothesis Exploration')
   }
 
   const createNewSession = async (title = 'New Research Chat Session') => {
+    setSessionReady(false)
     try {
       const res = await fetch(`${API_BASE}/chat/sessions`, {
         method: 'POST',
@@ -81,7 +89,9 @@ export default function ResearchChat() {
       if (res.ok) {
         const newSession = await res.json()
         setSessions(prev => [newSession, ...prev])
+        sessionIdRef.current = newSession.id
         setActiveSessionId(newSession.id)
+        setSessionReady(true)
         setMessages([
           {
             id: 'welcome-msg',
@@ -92,10 +102,10 @@ export default function ResearchChat() {
         ])
       }
     } catch (err) {
-      console.warn('Fallback local session creation:', err)
-      const mockId = 'local-session-01'
-      setSessions([{ id: mockId, title: 'Local Research Session', message_count: 1 }])
-      setActiveSessionId(mockId)
+      console.warn('Chat session creation failed:', err)
+      sessionIdRef.current = null
+      setActiveSessionId(null)
+      setSessionReady(false)
       setMessages([
         {
           id: 'welcome-msg',
@@ -145,7 +155,23 @@ export default function ResearchChat() {
     setSending(true)
 
     try {
-      const res = await fetch(`${API_BASE}/chat/sessions/${activeSessionId}/messages`, {
+      let sessionId = sessionIdRef.current || activeSessionId
+      if (!sessionId) {
+        const sessionRes = await fetch(`${API_BASE}/chat/sessions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'Research Chat Session', project_id: 'default' })
+        })
+        if (!sessionRes.ok) throw new Error(`Session creation failed (${sessionRes.status})`)
+        const created = await sessionRes.json()
+        sessionId = created?.id
+        if (!sessionId) throw new Error('Session response did not include an ID')
+        sessionIdRef.current = sessionId
+        setActiveSessionId(sessionId)
+        setSessions(prev => [created, ...prev])
+      }
+      if (!sessionId || sessionId === 'null' || sessionId === 'undefined') throw new Error('No valid chat session ID')
+      const res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: text })
@@ -310,12 +336,12 @@ export default function ResearchChat() {
               placeholder="Ask a scientific question, compare findings, or verify a hypothesis..."
               value={inputPrompt}
               onChange={e => setInputPrompt(e.target.value)}
-              disabled={sending}
+              disabled={sending || !sessionReady}
             />
             <button 
               type="submit" 
               className="btn btn-primary"
-              disabled={sending || !inputPrompt.trim()}
+              disabled={sending || !inputPrompt.trim() || !sessionReady}
             >
               Send Inquire ↵
             </button>

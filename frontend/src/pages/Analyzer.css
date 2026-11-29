@@ -1552,7 +1552,7 @@
 }
 
 .node-rect {
-  fill: #0f172a;
+  fill: var(--color-bg-secondary);
   stroke: var(--color-border);
   stroke-width: 1.5;
 }

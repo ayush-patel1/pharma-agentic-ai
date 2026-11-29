@@ -31,3 +31,14 @@ code { background:#edf2f5!important; color:#244b80!important; }
 .gradient-text { background:linear-gradient(135deg,#202a32,#527c76)!important; -webkit-background-clip:text!important; background-clip:text!important; }
 ::-webkit-scrollbar-track { background:#f7f7f4; } ::-webkit-scrollbar-thumb { background:rgba(32,42,50,.16); }
 @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; } }
+
+/* Navigation and footer refinement */
+.site-navbar { background:rgba(247,247,244,.88)!important; border-bottom:1px solid rgba(32,42,50,.08)!important; backdrop-filter:blur(14px)!important; box-shadow:none!important; }
+.navbar-brand,.brand-name,.brand-text-block { color:#202a32!important; } .brand-sub { color:#7d8991!important; }
+.nav-menu-link { color:#5d6872!important; font-weight:500!important; border-radius:8px!important; } .nav-menu-link:hover,.nav-menu-link.is-active { color:#244b80!important; background:rgba(36,75,128,.055)!important; } .nav-active-indicator { background:#527c76!important; }
+.site-footer { background:transparent!important; border-top:1px solid rgba(32,42,50,.08)!important; } .site-footer .footer-main { background:transparent!important; padding:2.2rem 0 1.5rem!important; }
+.footer-abstract-wrap { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.2rem 2rem; } .footer-brand-link { display:inline-flex!important; align-items:center!important; gap:.7rem!important; color:#202a32!important; }
+.footer-logo-text { color:#202a32!important; font-size:1.05rem!important; letter-spacing:-.03em!important; font-weight:600!important; } .footer-logo-text .accent { color:#527c76!important; } .footer-logo-text .tag { font-size:.65rem!important; background:#edf1f2!important; color:#5d7f9e!important; border:0!important; margin-left:.25rem!important; }
+.footer-tagline { margin:0!important; font-size:.9rem!important; max-width:460px!important; } .footer-abstract-links { display:flex; flex-wrap:wrap; gap:1.25rem; } .footer-abstract-links a,.footer-legal-link { color:#687781!important; font-size:.85rem!important; } .footer-abstract-links a:hover,.footer-legal-link:hover { color:#244b80!important; }
+.site-footer .footer-bottom { background:transparent!important; border-top:1px solid rgba(32,42,50,.06)!important; padding:.9rem 0!important; } .footer-bottom-inner { display:flex!important; align-items:center!important; justify-content:space-between!important; flex-wrap:wrap!important; gap:.6rem!important; } .footer-copyright { margin:0!important; color:#8a959b!important; font-size:.78rem!important; }
+@media(max-width:720px) { .footer-abstract-wrap { flex-direction:column; align-items:flex-start; } .footer-abstract-links { gap:1rem; } .footer-bottom-inner { align-items:flex-start!important; flex-direction:column!important; } }

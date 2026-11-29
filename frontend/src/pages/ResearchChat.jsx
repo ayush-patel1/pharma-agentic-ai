@@ -6,20 +6,20 @@ const trimmedApiBase = configuredApiBase.replace(/\/+$/, '')
 const API_BASE = trimmedApiBase.endsWith('/api') ? trimmedApiBase : `${trimmedApiBase}/api`
 
 function renderInlineMarkdown(text) {
-  const parts = String(text || '').split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|`[^`]+`)/g)
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g)
   return parts.map((p,i) => p.startsWith('**') && p.endsWith('**') ? <strong key={i}>{p.slice(2,-2)}</strong> : p.startsWith('*') && p.endsWith('*') ? <em key={i}>{p.slice(1,-1)}</em> : p.startsWith('`') && p.endsWith('`') ? <code key={i}>{p.slice(1,-1)}</code> : p)
 }
 function renderMessageContent(content) {
-  const blocks = String(content || '').split(/\\n\\n+/);
-  return blocks.map((block,i) => { const t=block.trim(); if(!t) return null; const lines=t.split(/\\n/);
-    if(lines.length>1 && lines[0].includes('|') && /^\\|?\\s*:?-{3,}/.test(lines[1])) { const cells=r=>r.trim().replace(/^\\|/,'').replace(/\\|$/,'').split('|').map(x=>x.trim()); return <div className='markdown-table-wrap' key={i}><table className='markdown-table'><thead><tr>{cells(lines[0]).map((h,j)=><th key={j}>{renderInlineMarkdown(h)}</th>)}</tr></thead><tbody>{lines.slice(2).filter(r=>r.includes('|')).map((r,k)=><tr key={k}>{cells(r).map((v,j)=><td key={j}>{renderInlineMarkdown(v)}</td>)}</tr>)}</tbody></table></div> }
-    if(/^#{1,6}\\s/.test(t)) return <h3 key={i}>{renderInlineMarkdown(t.replace(/^#{1,6}\\s/,''))}</h3>;
-    if(/^[-*]\\s/m.test(t)) return <ul key={i}>{lines.map((line,j)=>/^[-*]\\s/.test(line)?<li key={j}>{renderInlineMarkdown(line.replace(/^[-*]\\s/,''))}</li>:null)}</ul>;
-    if(/^\\d+[.)]\\s/m.test(t)) return <ol key={i}>{lines.map((line,j)=>/^\\d+[.)]\\s/.test(line)?<li key={j}>{renderInlineMarkdown(line.replace(/^\\d+[.)]\\s/,''))}</li>:null)}</ol>;
-    if(/^>/.test(t)) return <blockquote key={i}>{renderInlineMarkdown(t.replace(/^>\\s?/gm,''))}</blockquote>;
-    if(/^```/.test(t)) return <pre key={i}><code>{t.replace(/^```[^\\n]*\\n?/, '').replace(/```$/,'')}</code></pre>;
+  const blocks = String(content || '').split(/\n\n+/);
+  return blocks.map((block,i) => { const t=block.trim(); if(!t) return null; const lines=t.split(/\n/);
+    if(lines.length>1 && lines[0].includes('|') && /^\|?\s*:?-{3,}/.test(lines[1])) { const cells=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim()); return <div className='markdown-table-wrap' key={i}><table className='markdown-table'><thead><tr>{cells(lines[0]).map((h,j)=><th key={j}>{renderInlineMarkdown(h)}</th>)}</tr></thead><tbody>{lines.slice(2).filter(r=>r.includes('|')).map((r,k)=><tr key={k}>{cells(r).map((v,j)=><td key={j}>{renderInlineMarkdown(v)}</td>)}</tr>)}</tbody></table></div> }
+    if(/^#{1,6}\s/.test(t)) return <h3 key={i}>{renderInlineMarkdown(t.replace(/^#{1,6}\s/,''))}</h3>;
+    if(/^[-*]\s/m.test(t)) return <ul key={i}>{lines.map((line,j)=>/^[-*]\s/.test(line)?<li key={j}>{renderInlineMarkdown(line.replace(/^[-*]\s/,''))}</li>:null)}</ul>;
+    if(/^\d+[.)]\s/m.test(t)) return <ol key={i}>{lines.map((line,j)=>/^\d+[.)]\s/.test(line)?<li key={j}>{renderInlineMarkdown(line.replace(/^\d+[.)]\s/,''))}</li>:null)}</ol>;
+    if(/^>/.test(t)) return <blockquote key={i}>{renderInlineMarkdown(t.replace(/^>\s?/gm,''))}</blockquote>;
+    if(/^```/.test(t)) return <pre key={i}><code>{t.replace(/^```[^\n]*\n?/, '').replace(/```$/,'')}</code></pre>;
     if(/^---+$/.test(t)) return <hr key={i}/>;
-    return <p key={i}>{renderInlineMarkdown(t.replace(/\\n/g,' '))}</p>; });
+    return <p key={i}>{renderInlineMarkdown(t.replace(/\n/g,' '))}</p>; });
 }
 
 export default function ResearchChat() {

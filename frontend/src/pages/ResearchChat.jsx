@@ -33,7 +33,7 @@ export default function ResearchChat() {
   const [followUps, setFollowUps] = useState([])
   const messagesEndRef = useRef(null)
   const sessionIdRef = useRef(null)
-  const [sessionReady, setSessionReady] = useState(false)
+  const [sessionReady, setSessionReady] = useState(false)\n  const [projects, setProjects] = useState([])\n  const [selectedProjectId, setSelectedProjectId] = useState('default')\n  const [showProjectForm, setShowProjectForm] = useState(false)\n  const [newProjectName, setNewProjectName] = useState('')
 
   useEffect(() => {
     loadSessions()
@@ -49,7 +49,7 @@ export default function ResearchChat() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, sending])
 
-  const loadSessions = async () => {
+  const loadProjects = async () => {\n    try {\n      const res = await fetch(`${API_BASE}/projects`)\n      if (res.ok) setProjects(await res.json())\n    } catch (err) { console.warn('Error loading projects:', err) }\n  }\n\n  const createProjectForChat = async (e) => {\n    e.preventDefault()\n    if (!newProjectName.trim()) return\n    try {\n      const res = await fetch(`${API_BASE}/projects`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newProjectName.trim(), description: 'Created from Research Chat' }) })\n      if (!res.ok) throw new Error('Project creation failed')\n      const project = await res.json()\n      setProjects(prev => [...prev, project])\n      setSelectedProjectId(project.id)\n      setNewProjectName('')\n      setShowProjectForm(false)\n      await createNewSession('New research conversation', project.id)\n    } catch (err) { console.warn(err); alert('Could not create project. Please try again.') }\n  }\n\n  const loadSessions = async () => {
     try {
       const res = await fetch(`${API_BASE}/chat/sessions`)
       if (res.ok) {
@@ -69,13 +69,13 @@ export default function ResearchChat() {
     await createNewSession('Metformin & Alzheimer Hypothesis Exploration')
   }
 
-  const createNewSession = async (title = 'New Research Chat Session') => {
+  const createNewSession = async (title = 'New Research Chat Session', projectId = selectedProjectId) => {
     setSessionReady(false)
     try {
       const res = await fetch(`${API_BASE}/chat/sessions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, project_id: 'default' })
+        body: JSON.stringify({ title, project_id: projectId })
       })
       if (res.ok) {
         const newSession = await res.json()
@@ -151,7 +151,7 @@ export default function ResearchChat() {
         const sessionRes = await fetch(`${API_BASE}/chat/sessions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: 'Research Chat Session', project_id: 'default' })
+          body: JSON.stringify({ title: 'Research Chat Session', project_id: selectedProjectId })
         })
         if (!sessionRes.ok) throw new Error(`Session creation failed (${sessionRes.status})`)
         const created = await sessionRes.json()
@@ -205,7 +205,7 @@ export default function ResearchChat() {
             <button 
               type="button" 
               className="btn btn-secondary btn-sm"
-              onClick={() => createNewSession(`Research Session ${sessions.length + 1}`)}
+              onClick={() => createNewSession(`Research Session ${sessions.length + 1}`, selectedProjectId)}
             >
               + New
             </button>

@@ -3,6 +3,28 @@ import './ResearchChat.css'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
+function renderInlineMarkdown(text) {
+  const cleaned = String(text || '').replace(/\\\\\\*/g, '*');
+  const tokens = cleaned.split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|`[^`]+`)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith('**') && token.endsWith('**')) return <strong key={idx}>{token.slice(2, -2)}</strong>;
+    if (token.startsWith('*') && token.endsWith('*')) return <em key={idx}>{token.slice(1, -1)}</em>;
+    if (token.startsWith('`') && token.endsWith('`')) return <code key={idx}>{token.slice(1, -1)}</code>;
+    return token;
+  });
+}
+
+function renderMessageContent(content) {
+  const normalized = String(content || '').replace(/\\\\\\*/g, '*');
+  return normalized.split(/\\n\\n+/).map((block, idx) => {
+    const trimmed = block.trim();
+    if (!trimmed) return null;
+    if (/^[-•] /.test(trimmed)) return <ul key={idx}>{trimmed.split(/\\n/).map((line, li) => <li key={li}>{renderInlineMarkdown(line.replace(/^[-•] /, ''))}</li>)}</ul>;
+    if (/^>/.test(trimmed)) return <blockquote key={idx}>{renderInlineMarkdown(trimmed.replace(/^>\\s?/gm, ''))}</blockquote>;
+    return <p key={idx}>{renderInlineMarkdown(trimmed.replace(/\\n/g, ' '))}</p>;
+  });
+}
+
 export default function ResearchChat() {
   const [sessions, setSessions] = useState([])
   const [activeSessionId, setActiveSessionId] = useState(null)
@@ -143,23 +165,8 @@ export default function ResearchChat() {
       const assistantFallback = {
         id: `asst-${Date.now()}`,
         role: 'assistant',
-        content: `Based on the active research corpus for **Metformin** in **Alzheimer's Disease**:\n\nEvidence confirms that metformin acts primarily through **AMPK phosphorylation**, which downregulates neuroinflammatory cytokine cascades [REF-01]. Furthermore, 10-year epidemiological cohort observations show a 28% hazard ratio reduction in mild cognitive impairment among adherent diabetic patients [REF-02].\n\n*Note: High-dose laboratory in vitro models (>10 mM) have shown potential BACE1 paradoxes, emphasizing that dosage calibration is critical for Phase II trial design.*`,
-        citations: [
-          {
-            ref_id: 'REF-01',
-            source_id: '31298410',
-            title: 'Metformin protects against amyloid-induced neurotoxicity via AMPK activation in cortical neurons',
-            passage: 'Quantitative immunoblotting demonstrated that metformin (2 mM) significantly attenuated hyperphosphorylated tau epitopes at Ser396 and Ser202 via selective AMPK alpha-subunit activation.',
-            link: 'https://pubmed.ncbi.nlm.nih.gov/31298410/'
-          },
-          {
-            ref_id: 'REF-02',
-            source_id: '29841105',
-            title: 'Epidemiological evidence for cognitive preservation in diabetic populations treated with metformin',
-            passage: 'In a 10-year prospective observation of 4,200 participants, subjects adhering to metformin monotherapy demonstrated a 28% hazard reduction in diagnosed mild cognitive impairment.',
-            link: 'https://pubmed.ncbi.nlm.nih.gov/29841105/'
-          }
-        ]
+        content: "I couldn't connect to the research assistant just now. Please try sending your question again.",
+        citations: []
       }
       setMessages(prev => [...prev, assistantFallback])
     } finally {

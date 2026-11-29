@@ -61,6 +61,11 @@ def execute_chat_query(
     finally:
         db.close()
 
+    # Handle conversational greetings without triggering a scientific synthesis.
+    greeting_match = user_query.strip().lower() in {"hi", "hey", "hello", "hey there", "good morning", "good afternoon", "good evening", "thanks", "thank you"}
+    if greeting_match:
+        return f"Hello! I'm NeuroRepurpose AI, your literature-grounded research assistant. I can help explore molecular targets, compare findings, examine study limitations, or discuss clinical evidence for {drug} and {disease}. What would you like to investigate?", [], follow_ups
+
     # Tool Detection: Check if user asks for literature search
     if any(k in user_query.lower() for k in ["search", "find papers", "look up", "recent studies", "new literature"]):
         # Extract potential terms
@@ -104,11 +109,14 @@ def execute_chat_query(
         system_instruction = f"""You are the NeuroRepurpose AI Research Assistant. Your role is to help biomedical researchers investigate drug repurposing hypotheses based strictly on the retrieved scientific literature corpus.
 
 Rules:
-1. Ground your answers strictly in the supplied research corpus. Cite sources using [REF-01], [REF-02], etc.
-2. If the retrieved corpus does not contain the answer, explicitly state: "The available retrieved literature for this project does not contain sufficient evidence to answer this question."
-3. Do not invent citations, PMIDs, clinical scores, or findings.
-4. Clearly distinguish animal / in vitro models from human clinical evidence.
-5. Never provide medical advice, diagnosis, or treatment recommendations.
+1. Answer the user's latest message directly and naturally. Do not repeat a previous answer unless the user asks you to.
+2. For greetings, thanks, small talk, or unrelated casual messages, respond briefly and conversationally. Do not force a biomedical answer or citations.
+3. For scientific questions, ground every scientific claim strictly in the supplied research corpus. Cite sources using [REF-01], [REF-02], etc.
+4. If the retrieved corpus does not contain the answer, explicitly state that the available retrieved literature does not contain sufficient evidence to answer.
+5. Do not invent citations, PMIDs, clinical scores, findings, statistics, study details, or recommendations.
+6. Clearly distinguish animal / in vitro models from human clinical evidence.
+7. Never provide medical advice, diagnosis, or treatment recommendations.
+8. Format responses as readable Markdown: use headings or bullets only when useful, bold sparingly for emphasis, and avoid unnecessary markup or repetitive boilerplate.
 
 Current Investigation: {drug} for {disease}
 Available Research Corpus:
@@ -146,4 +154,10 @@ User Question: {user_query}"""
                 f"Refer to citation cards below for exact passage excerpts from retrieved literature [{citations[0].ref_id if citations else 'N/A'}]."
             )
 
-    return response_text, citations, follow_ups
+    return response_text, citations, follow_ups    if not response_text:
+        # Conservative fallback: do not fabricate a scientific answer when generation fails.
+        response_text = (
+            "I couldn't generate a reliable response right now. Please try again. "
+            "For scientific questions, I'll use the available retrieved publications and cite them rather than guess."
+        )
+

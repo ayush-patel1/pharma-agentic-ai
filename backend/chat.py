@@ -132,7 +132,7 @@ User Question: {user_query}"""
             resp = model.generate_content(system_instruction)
             response_text = resp.text.strip()
         except Exception as exc:
-            logger.warning("Gemini chat generation failed: %s", exc)
+            logger.warning("Groq chat generation failed: %s", exc)
 
     if not response_text:
         # Deterministic Grounded Fallback

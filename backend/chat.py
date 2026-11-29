@@ -120,7 +120,7 @@ Conversation History:
 User Question: {user_query}"""
 
         try:
-            response_text = groq_complete(system_instruction, system="You are NeuroRepurpose AI, a careful biomedical research assistant grounded in the supplied source corpus.")()
+            response_text = groq_complete(system_instruction, system="You are NeuroRepurpose AI, a careful biomedical research assistant grounded in the supplied source corpus.")
         except Exception as exc:
             logger.warning("Groq chat generation failed: %s", exc)
 

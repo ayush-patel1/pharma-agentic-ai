@@ -454,3 +454,18 @@
 .message-content-text pre { overflow-x:auto; padding:1rem; border-radius:10px; background:rgba(0,0,0,.25); }
 .message-content-text code { font-family:var(--font-mono); }
 .message-content-text a { color:var(--color-secondary); }
+
+@media(min-width:861px) {
+  .chat-page { height:calc(100vh - 80px); overflow:hidden; }
+  .chat-container { height:100%; min-height:0; align-items:stretch; }
+  .chat-sidebar { position:sticky; top:1rem; height:calc(100vh - 120px); min-height:0; }
+  .chat-main-card { height:calc(100vh - 120px); min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+  .chat-messages-scroll { flex:1; min-height:0; overflow-y:auto; }
+  .sessions-list { min-height:0; overflow-y:auto; }
+}
+.chat-upload-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.pdf-upload-btn { display:inline-flex; align-items:center; gap:.4rem; padding:.65rem .85rem; border:1px solid var(--color-border); border-radius:12px; cursor:pointer; white-space:nowrap; }
+.pdf-upload-btn:hover { background:rgba(6,182,212,.08); }
+.pdf-file-chip { display:flex; align-items:center; gap:.5rem; max-width:260px; padding:.4rem .65rem; border-radius:10px; background:rgba(6,182,212,.08); border:1px solid var(--color-border); font-size:.8rem; }
+.pdf-file-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pdf-file-chip button { border:0; background:transparent; cursor:pointer; font-size:1.1rem; }

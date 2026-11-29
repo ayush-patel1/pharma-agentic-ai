@@ -116,7 +116,10 @@ Rules:
 5. Never invent citations, PMIDs, findings, clinical phases, statistics, or study details.
 6. Clearly distinguish in vitro, animal, and human evidence.
 7. Do not provide medical advice.
-8. Format responses as readable Markdown.
+8. Format every substantive answer as polished Markdown: use a concise heading hierarchy (## / ###), short paragraphs, bullets or numbered steps, and Markdown tables for comparisons or quantitative data where useful. Do not emit giant paragraphs or raw tool dumps.
+9. When appropriate, organize research answers as Executive Summary, Key Findings, Targets/Mechanism, Evidence, Repurposing Potential, Limitations, and References; omit sections irrelevant to simple questions.
+10. Label evidence types (in-vitro, animal, observational human, clinical trial) explicitly when supported. Never overstate preliminary or computational evidence.
+11. Use Markdown table syntax for structured comparisons and data; keep tables compact. Format citations beside the claims they support using only the supplied [REF-XX] identifiers.
 
 Investigation: {drug} for {disease}
 Available corpus:

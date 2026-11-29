@@ -3,6 +3,28 @@ import './ResearchChat.css'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
+function renderInlineMarkdown(text) {
+  const cleaned = String(text || '').replace(/\\\\\\*/g, '*');
+  const tokens = cleaned.split(/(\\*\\*[^*]+\\*\\*|\\*[^*]+\\*|`[^`]+`)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith('**') && token.endsWith('**')) return <strong key={idx}>{token.slice(2, -2)}</strong>;
+    if (token.startsWith('*') && token.endsWith('*')) return <em key={idx}>{token.slice(1, -1)}</em>;
+    if (token.startsWith('`') && token.endsWith('`')) return <code key={idx}>{token.slice(1, -1)}</code>;
+    return token;
+  });
+}
+
+function renderMessageContent(content) {
+  const normalized = String(content || '').replace(/\\\\\\*/g, '*');
+  return normalized.split(/\\n\\n+/).map((block, idx) => {
+    const trimmed = block.trim();
+    if (!trimmed) return null;
+    if (/^[-•] /.test(trimmed)) return <ul key={idx}>{trimmed.split(/\\n/).map((line, li) => <li key={li}>{renderInlineMarkdown(line.replace(/^[-•] /, ''))}</li>)}</ul>;
+    if (/^>/.test(trimmed)) return <blockquote key={idx}>{renderInlineMarkdown(trimmed.replace(/^>\\s?/gm, ''))}</blockquote>;
+    return <p key={idx}>{renderInlineMarkdown(trimmed.replace(/\\n/g, ' '))}</p>;
+  });
+}
+
 export default function ResearchChat() {
   const [sessions, setSessions] = useState([])
   const [activeSessionId, setActiveSessionId] = useState(null)

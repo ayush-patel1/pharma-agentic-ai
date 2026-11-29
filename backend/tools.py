@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from html import escape
 from typing import Dict, List
 
-import google.generativeai as genai
+from backend.ai import groq_complete
 
 
 class PubMedSearchError(Exception):
@@ -23,12 +23,9 @@ class EvidenceSynthesisError(Exception):
 
 
 def _new_model():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise AIConfigurationError("GEMINI_API_KEY is not configured.")
-    genai.configure(api_key=api_key)
-    return genai.GenerativeModel("gemini-2.5-flash")
-
+    if not os.environ.get("GROQ_API_KEY"):
+        raise AIConfigurationError("GROQ_API_KEY is not configured.")
+    return groq_complete
 
 def search_pubmed_papers(drug: str, disease: str, top_k: int = 5) -> List[Dict]:
     """Find PubMed records that mention both research terms in their title or abstract."""
@@ -120,8 +117,7 @@ Return only a JSON object with string values for "drug" and "disease". If either
 Paper excerpt:
 {text[:12000]}"""
     try:
-        response = _new_model().generate_content(prompt)
-        response_text = response.text or ""
+        response_text = _new_model()(prompt)
         json_start = response_text.find("{")
         json_end = response_text.rfind("}") + 1
         if json_start < 0 or json_end <= json_start:
@@ -219,40 +215,29 @@ Sources:
 
 
 def generate_monograph(drug: str, disease: str, papers: List[Dict], summaries: List[Dict]) -> str:
-    """Render a source-linked report without asking a model to invent unsupported claims."""
-    summary_by_title = {summary["title"]: summary["summary_raw"] for summary in summaries}
+    """Generate a detailed, source-linked exploratory literature report."""
+    summary_by_title = {s["title"]: s["summary_raw"] for s in summaries}
     sections = []
     for index, paper in enumerate(papers, 1):
-        title = escape(paper["title"])
-        source_label = "Uploaded PDF" if paper.get("source") == "uploaded_pdf" else "PubMed"
-        pmid = escape(str(paper.get("pmid") or ""))
-        journal = escape(str(paper.get("journal") or ""))
-        publication_date = escape(str(paper.get("publication_date") or ""))
-        summary = escape(summary_by_title.get(paper["title"], "No abstract text was available from this source, so it was not summarized.")).replace("\n", "<br>")
+        title = escape(str(paper.get("title", "Untitled")))
+        summary = escape(summary_by_title.get(paper.get("title", "No summary"), "No summary available.")).replace("\\n", "<br>")
+        abstract = escape(str(paper.get("abstract", "No abstract available.")))
         link = paper.get("link", "")
-        link_markup = (
-            f'<a href="{escape(link, quote=True)}" rel="noopener noreferrer">Open source</a>'
-            if link.startswith("https://pubmed.ncbi.nlm.nih.gov/")
-            else ""
-        )
-        source_metadata = " · ".join(value for value in (source_label, f"PMID {pmid}" if pmid else "", journal, publication_date) if value)
-        sections.append(
-            f"<article><h3>[{index:02d}] {title}</h3>"
-            f"<p><strong>{escape(source_metadata)}</strong> {link_markup}</p>"
-            f"<p>{summary}</p></article>"
-        )
-
-    if not sections:
-        evidence_body = "<p>No PubMed records matched both terms in their title or abstract. No evidence synthesis was generated.</p>"
-    else:
-        evidence_body = "".join(sections)
-
+        link_markup = f'<a href="{escape(link, quote=True)}" rel="noopener noreferrer">View source</a>' if link.startswith("https://") else ""
+        meta = " · ".join(v for v in [escape(str(paper.get("pmid",""))),escape(str(paper.get("journal",""))),escape(str(paper.get("publication_date","")))] if v)
+        sections.append(f"<section><h3>Source {index}: {title}</h3><p>{meta} {link_markup}</p><h4>AI source summary</h4><p>{summary}</p><details><summary>Original abstract/extracted text</summary><blockquote>{abstract}</blockquote></details></section>")
+    source_html = "".join(sections) if sections else "<p>No sources were retrieved.</p>"
+    bibliography = "".join("<li>"+escape(str(p.get("title","Untitled")))+" "+escape(str(p.get("pmid","")))+" "+(f'<a href="{escape(p.get("link",""),quote=True)}" rel="noopener noreferrer">Source</a>' if str(p.get("link","")).startswith("https://") else "")+"</li>" for p in papers)
     return (
-        f'<div class="report-header"><p>EXPLORATORY EVIDENCE REVIEW</p>'
-        f"<h1>{escape(drug)} for {escape(disease)}</h1>"
-        "<p>This report organizes text from the sources listed below. It is not a clinical assessment. "
-        "AI-generated summaries may be incomplete or incorrect; verify each statement against its source.</p></div>"
-        f"<h2>Source-linked evidence</h2>{evidence_body}"
-        "<h2>Interpretation limits</h2><p>This workflow does not determine treatment safety, efficacy, or suitability. "
-        "Absence of evidence in these records is not evidence of absence. Review the full publication and consult qualified experts.</p>"
+      f'<article><header><p>EXPLORATORY BIOMEDICAL EVIDENCE REVIEW</p><h1>{escape(drug)} for {escape(disease)}</h1>'
+      '<p>Detailed literature review based on retrieved records and abstracts/extracted text. Not clinical advice or a determination of efficacy or safety.</p></header>'
+      '<h2>1. Executive overview</h2><p>This report organizes retrieved publications relevant to the compound and indication. It is limited by source coverage, retrieval ranking, and available text; it is not a systematic review.</p>'
+      f'<ul><li>Records included: {len(papers)}</li><li>Evidence basis: retrieved abstracts or extracted source text</li><li>Purpose: exploratory research synthesis</li></ul>'
+      '<h2>2. Research question and scope</h2><p>Explore reported biological findings, translational context, limitations, and follow-up research questions concerning the compound and indication. Do not infer clinical outcomes beyond the sources.</p>'
+      '<h2>3. Retrieval and synthesis methodology</h2><ol><li>Literature records were retrieved and ranked by the platform pipeline.</li><li>Abstracts/extracted text were provided to the source summarization model.</li><li>Summaries are displayed alongside metadata and source links for traceability.</li><li>Claim-verification panels elsewhere in the application provide additional claim-level inspection.</li></ol><p>Search coverage, indexing, ranking, abstracts-only access and retrieval limits can omit relevant publications.</p>'
+      '<h2>4. Source-by-source review</h2>'+source_html+
+      '<h2>5. Cross-study interpretation guide</h2><p>Compare model type, study design, population, endpoints, sample size, methodology and limitations. Apparent agreement or disagreement should not be interpreted as consensus or efficacy without full-text appraisal and independent replication.</p>'
+      '<h2>6. Recommended follow-up investigation</h2><ul><li>Read full texts and check methods, outcomes and author-stated limitations.</li><li>Separate in-vitro, animal, observational and interventional human evidence.</li><li>Investigate contradictory findings and independent replication.</li><li>Evaluate pharmacokinetics, mechanism and endpoint relevance only where supported by source data.</li><li>Use follow-up searches and Evidence Explorer to investigate specific gaps.</li></ul>'
+      '<h2>7. Limitations</h2><ul><li>Abstract-level synthesis may omit nuance or context.</li><li>AI output may be inaccurate and must be verified against primary sources.</li><li>Retrieval is not exhaustive or necessarily current.</li><li>This report does not establish safety, efficacy, dosage, patient suitability, or regulatory status.</li><li>Not medical advice or clinical decision support.</li></ul>'
+      '<h2>8. Bibliography</h2><ol>'+bibliography+'</ol><p>Verify all substantive statements against original publications.</p></article>'
     )

@@ -4,7 +4,7 @@ import os
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-import google.generativeai as genai
+from backend.ai import groq_complete
 from backend.schemas import (
     ComparisonMatrixRow,
     EvidenceSynthesis,
@@ -16,16 +16,7 @@ logger = logging.getLogger(__name__)
 
 
 def _get_model():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        return None
-    try:
-        genai.configure(api_key=api_key)
-        return genai.GenerativeModel("gemini-2.5-flash")
-    except Exception as exc:
-        logger.warning("Could not initialize Gemini model: %s", exc)
-        return None
-
+    return bool(os.environ.get("GROQ_API_KEY"))
 
 def verify_claim_grounding(claim_text: str, passage: str) -> Tuple[str, float, str]:
     """
@@ -146,8 +137,7 @@ Sources:
 {sources_block}"""
 
         try:
-            resp = model.generate_content(prompt)
-            txt = resp.text or ""
+            txt = groq_complete(prompt)
             j_start = txt.find("{")
             j_end = txt.rfind("}") + 1
             if j_start >= 0 and j_end > j_start:

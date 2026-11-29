@@ -107,7 +107,7 @@ pharma-agentic-ai/
 │   ├── chat.py             # Context-aware RAG chatbot engine with tool-calling
 │   ├── graph.py            # 7-node adaptive LangGraph state machine
 │   ├── main.py             # FastAPI REST gateway
-│   ├── tools.py            # Synthesis utilities & Gemini integrations
+│   ├── tools.py            # Synthesis utilities & Groq integrations
 │   └── tests/
 │       ├── test_suite.py   # Native unittest suite (7 unit & integration tests)
 │       └── test_tools.py   # Tools tests
@@ -143,7 +143,7 @@ pharma-agentic-ai/
 ### 1. Configure Environment
 Create a `.env` file in the root directory:
 ```env
-GEMINI_API_KEY="your_google_gemini_api_key_here"
+GROQ_API_KEY="your_groq_api_key_here"\nGROQ_MODEL="openai/gpt-oss-20b"
 # Optional NCBI parameters for enhanced rate limits:
 PUBMED_EMAIL="researcher@example.com"
 NCBI_API_KEY=""
@@ -207,3 +207,4 @@ dist/assets/Analyzer.js                  17.51 kB
 
 ## 📄 License
 Licensed under the [MIT License](LICENSE).
+\n\n## AI provider (Groq)\n\nGroq is the required LLM provider for evidence analysis, source summarization, PDF entity extraction, and research chat. Configure `GROQ_API_KEY` in your deployment environment. `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`. The AI paths in this update use Groq rather than Gemini.\n

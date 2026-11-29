@@ -4,7 +4,7 @@ import os
 import re
 from typing import Any, Dict, Generator, List, Optional, Tuple
 
-import google.generativeai as genai
+from backend.ai import groq_complete
 from backend.database import ChatMessage, ChatSession, ResearchRun, SessionLocal
 from backend.retrieval import hybrid_search_literature
 from backend.schemas import ChatCitationCard
@@ -13,16 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 def _get_chat_model():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        return None
-    try:
-        genai.configure(api_key=api_key)
-        return genai.GenerativeModel("gemini-2.5-flash")
-    except Exception as exc:
-        logger.warning("Could not initialize Gemini chat model: %s", exc)
-        return None
-
+    return bool(os.environ.get("GROQ_API_KEY"))
 
 def execute_chat_query(
     session_id: str,
@@ -129,8 +120,7 @@ Conversation History:
 User Question: {user_query}"""
 
         try:
-            resp = model.generate_content(system_instruction)
-            response_text = resp.text.strip()
+            response_text = groq_complete(system_instruction, system="You are NeuroRepurpose AI, a careful biomedical research assistant grounded in the supplied source corpus.")
         except Exception as exc:
             logger.warning("Groq chat generation failed: %s", exc)
 

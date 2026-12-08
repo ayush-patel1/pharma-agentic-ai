@@ -17,8 +17,9 @@ import './home-page-fix.css'
 import './route-consistency.css'
 import './route-theme-fix.css'
 import './abstract-theme.css'
+import './pages/HomeImmersive.css'
 
-const Home = lazy(() => import('./pages/Home'))
+const Home = lazy(() => import('./pages/HomeImmersive'))
 const About = lazy(() => import('./pages/About'))
 const Workspace = lazy(() => import('./pages/Workspace'))
 const Analyzer = lazy(() => import('./pages/Analyzer'))

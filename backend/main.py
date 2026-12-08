@@ -2,12 +2,15 @@ import json
 import io
 import logging
 import uuid
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import pypdf
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 load_dotenv()
@@ -162,8 +165,35 @@ def _save_run_to_db(db: Session, final_state: Dict[str, Any], project_id: Option
     return run_id
 
 
+
+# The Vercel build publishes the frontend to its CDN. These routes also provide
+# a server-side fallback when the ASGI router receives a rewritten SPA request.
+_frontend_dir = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+_public_dir = Path(__file__).resolve().parents[1] / "public"
+_frontend_index = next((p / "index.html" for p in (_frontend_dir, _public_dir) if (p / "index.html").is_file()), None)
+
+if _frontend_index is not None:
+    _assets_dir = _frontend_index.parent / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="frontend-assets")
+
+@app.get("/index.html", include_in_schema=False)
+@app.get("/about", include_in_schema=False)
+@app.get("/workspace", include_in_schema=False)
+@app.get("/analyzer", include_in_schema=False)
+@app.get("/evidence", include_in_schema=False)
+@app.get("/chat", include_in_schema=False)
+@app.get("/graph", include_in_schema=False)
+@app.get("/reports", include_in_schema=False)
+def frontend_app():
+    if _frontend_index is None:
+        raise HTTPException(status_code=404, detail="Frontend build not found")
+    return FileResponse(_frontend_index)
+
 @app.get("/")
 def root():
+    if _frontend_index is not None:
+        return FileResponse(_frontend_index)
     return {
         "platform": "NeuroRepurpose AI — Biomedical Intelligence Platform",
         "version": "2.0.0",

@@ -1,4 +1,21 @@
 import { Link } from 'react-router-dom'
+import { BrandMark } from './Navbar'
 import './Footer.css'
-const platformLinks=[['Workspace','/workspace'],['Drug Analyzer','/analyzer'],['Evidence Matrix','/evidence'],['Research Chat','/chat'],['Target Graph','/graph'],['Reports','/reports']]
-export default function Footer(){return <footer className="site-footer" aria-label="Site footer"><div className="footer-main"><div className="container footer-redesign-grid"><div className="footer-brand-column"><Link to="/" className="footer-brand-link" aria-label="NeuroRepurpose AI — home"><svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#527c76" strokeWidth="1.4"/><circle cx="18" cy="18" r="7" fill="#244b80" opacity=".9"/><circle cx="18" cy="3" r="2.5" fill="#527c76"/><circle cx="33" cy="18" r="2.5" fill="#9a7895"/></svg><span className="footer-logo-text">Neuro<span className="accent">Repurpose</span><span className="tag">AI</span></span></Link><p className="footer-tagline">Precision Pharma Intelligence. Explore evidence, connect insights, and investigate new therapeutic possibilities.</p></div><div className="footer-links-column"><h3>Platform</h3>{platformLinks.map(([label,path])=><Link key={path} to={path}>{label}</Link>)}</div><div className="footer-links-column"><h3>Explore</h3><Link to="/about">About the project</Link><Link to="/workspace">Start exploring</Link><Link to="/reports">Research reports</Link></div><div className="footer-disclaimer-column"><h3>Research disclaimer</h3><p>NeuroRepurpose AI is an exploratory research tool. Its outputs are not medical advice and are not a substitute for clinical evaluation or expert review.</p></div></div></div><div className="footer-bottom"><div className="container footer-bottom-inner"><p className="footer-copyright">&copy; {new Date().getFullYear()} NeuroRepurpose AI. All rights reserved.</p><Link to="/about" className="footer-legal-link">About &amp; disclaimer</Link></div></div></footer>}
+
+const toolLinks = [['Workspace','/workspace'],['Drug analyzer','/analyzer'],['Evidence explorer','/evidence'],['Research chat','/chat'],['Target graph','/graph'],['Reports','/reports']]
+
+export default function Footer(){
+  return <footer className="site-footer" aria-label="Site footer">
+    <div className="container footer-redesign-grid">
+      <div className="footer-brand-column">
+        <Link to="/" className="footer-brand-link" aria-label="NeuroRepurpose AI — home"><BrandMark/><span className="footer-logo-text">Neuro<span className="accent">Repurpose</span><span className="tag">AI</span></span></Link>
+        <p className="footer-tagline">Precision pharma intelligence. Explore evidence, connect insights, and investigate new therapeutic possibilities.</p>
+        <span className="footer-research-label"><span aria-hidden="true"/> Research &amp; discovery platform</span>
+      </div>
+      <div className="footer-links-column"><h3>Research tools</h3>{toolLinks.map(([label,path]) => <Link key={path} to={path}>{label}</Link>)}</div>
+      <div className="footer-links-column"><h3>Explore</h3><Link to="/">Overview</Link><Link to="/about">About &amp; methodology</Link><Link to="/workspace">Start an investigation</Link></div>
+      <div className="footer-disclaimer-column"><h3>Research disclaimer</h3><p>NeuroRepurpose AI is an exploratory research tool. Its outputs are not medical advice and are not a substitute for clinical evaluation or expert review.</p></div>
+    </div>
+    <div className="footer-bottom"><div className="container footer-bottom-inner"><p className="footer-copyright">&copy; {new Date().getFullYear()} NeuroRepurpose AI. All rights reserved.</p><Link to="/about" className="footer-legal-link">About &amp; disclaimer ↗</Link></div></div>
+  </footer>
+}

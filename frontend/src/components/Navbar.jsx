@@ -1,28 +1,56 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import './Navbar.css'
+
+const navigation = [
+  ['Overview', '/'], ['Discover', '/analyzer'], ['Evidence', '/evidence'],
+  ['Research', '/chat'], ['Target graph', '/graph'], ['Reports', '/reports'], ['About', '/about'],
+]
+
+export function BrandMark() {
+  return <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" className="brand-svg">
+    <circle cx="18" cy="18" r="15" fill="none" stroke="#527c76" strokeWidth="1.4"/>
+    <ellipse cx="18" cy="18" rx="12" ry="7" transform="rotate(-37 18 18)" fill="none" stroke="#b5f5ce" strokeWidth="1.3"/>
+    <ellipse cx="18" cy="18" rx="12" ry="7" transform="rotate(37 18 18)" fill="none" stroke="#7fb9ae" strokeWidth="1.3"/>
+    <circle cx="18" cy="18" r="4" fill="#b5f5ce"/>
+    <circle cx="18" cy="3" r="2.5" fill="#b5f5ce"/><circle cx="33" cy="18" r="2" fill="#7fb9ae"/>
+  </svg>
+}
 
 export default function Navbar() {
   const location = useLocation()
-  const navItems = [
-    { label: 'Overview', path: '/' },
-    { label: 'Discover', path: '/analyzer' },
-    { label: 'Evidence', path: '/evidence' },
-    { label: 'Research', path: '/chat' },
-    { label: 'Insights', path: '/reports' },
-  ]
-  return (
-    <>
-      <a href="#main-content" className="skip-link">Skip to main content</a>
-      <nav className="site-navbar" aria-label="Main navigation">
-        <div className="container navbar-inner">
-          <Link to="/" className="navbar-brand" aria-label="NeuroRepurpose AI — home">
-            <div className="brand-logo-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="32" height="32" className="brand-svg"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(59,130,246,0.2)" strokeWidth="1.5"/><circle cx="18" cy="18" r="10" fill="none" stroke="#3B82F6" strokeWidth="1.5" strokeDasharray="4 3" className="rotating-orbit"/><circle cx="18" cy="18" r="4.5" fill="#3B82F6" className="core-pulse"/><circle cx="18" cy="3" r="2.5" fill="#10B981"/><circle cx="33" cy="18" r="2.5" fill="#8B5CF6"/></svg></div>
-            <div className="brand-text-block"><div className="brand-title-row"><span className="brand-name">Neuro<span className="brand-highlight">Repurpose</span></span><span className="brand-version-tag">AI</span></div><span className="brand-sub">Precision Pharma Intelligence</span></div>
-          </Link>
-          <div className="navbar-nav-links">{navItems.map(item => {const active=location.pathname===item.path;return <Link key={item.path} to={item.path} className={`nav-menu-link ${active?'is-active':''}`} aria-current={active?'page':undefined}>{item.label}</Link>})}</div>
-          <div className="navbar-right-actions"><Link to="/workspace" className="navbar-cta"><span>Launch workspace</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></Link></div>
+  const [open, setOpen] = useState(false)
+  useEffect(() => setOpen(false), [location.pathname])
+  useEffect(() => {
+    if (!open) return
+    const onKey = event => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        document.getElementById('nav-menu-toggle')?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+  return <>
+    <a href="#main-content" className="skip-link">Skip to main content</a>
+    <nav className="site-navbar" aria-label="Main navigation">
+      <div className="container navbar-inner">
+        <Link to="/" className="navbar-brand" aria-label="NeuroRepurpose AI — home">
+          <BrandMark />
+          <div className="brand-text-block">
+            <span className="brand-name">Neuro<span className="brand-highlight">Repurpose</span><span className="brand-version-tag">AI</span></span>
+            <span className="brand-sub">Precision pharma intelligence</span>
+          </div>
+        </Link>
+        <button id="nav-menu-toggle" className="nav-menu-toggle" type="button" aria-expanded={open} aria-controls="site-navigation" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setOpen(value => !value)}>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{open ? <path d="M6 6l12 12M18 6L6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}</svg>
+        </button>
+        <div id="site-navigation" className={`navbar-nav-links ${open ? 'is-open' : ''}`}>
+          {navigation.map(([label, path]) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setOpen(false)} className={({isActive}) => `nav-menu-link ${isActive ? 'is-active' : ''}`}>{label}</NavLink>)}
+          <NavLink to="/workspace" onClick={() => setOpen(false)} className={({isActive}) => `navbar-cta ${isActive ? 'is-active' : ''}`}>Workspace <span aria-hidden="true">↗</span></NavLink>
         </div>
-      </nav>
-    </>
-  )
+      </div>
+    </nav>
+  </>
 }

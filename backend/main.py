@@ -188,12 +188,12 @@ if _frontend_index is not None:
 def frontend_app():
     if _frontend_index is None:
         raise HTTPException(status_code=404, detail="Frontend build not found")
-    return FileResponse(_frontend_index)
+    return FileResponse(_frontend_index, headers={"Cache-Control": "no-store, max-age=0"})
 
 @app.get("/")
 def root():
     if _frontend_index is not None:
-        return FileResponse(_frontend_index)
+        return FileResponse(_frontend_index, headers={"Cache-Control": "no-store, max-age=0"})
     return {
         "platform": "NeuroRepurpose AI — Biomedical Intelligence Platform",
         "version": "2.0.0",

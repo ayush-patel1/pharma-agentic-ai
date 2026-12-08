@@ -24,6 +24,27 @@ html { scroll-behavior: auto; }
 }
 .nr-scroll-cue:hover > span { translate:0 3px; }
 #platform { scroll-margin-top:0; }
+@keyframes research-scroll-reveal {
+  from { opacity:.93; }
+  to { opacity:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .scroll-revealed {
+    animation:research-scroll-reveal .30s ease-out var(--reveal-delay,0ms) both;
+  }
+  .scroll-revealed:focus-within { animation:none; }
+
+}
+@media(max-width:600px) {
+  .nav-reading-progress {left:11px;right:11px;}
+
+}
+@media(prefers-reduced-motion:reduce) {
+  .scroll-revealed {animation:none!important;opacity:1;translate:none;}
+  .nr-hero-halo {background-position:0 0;}
+  .nr-scroll-cue > span {transition:none;}
+}
+
 /* Stable hitboxes prevent hover/scroll feedback loops. Keep color and shadow feedback. */
 .nr-feature-card:hover,.nr-process-card:hover,.hub-card:hover,.claim-card:hover,
 .paper-clinical-card:hover,.metric-panel:hover,.scorecard-metric-card:hover,

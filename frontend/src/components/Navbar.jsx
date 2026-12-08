@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import './Navbar.css'
+import UiIcon from './UiIcon'
 
 const navigation = [
-  ['Overview', '/'], ['Discover', '/analyzer'], ['Evidence', '/evidence'],
-  ['Research', '/chat'], ['Target graph', '/graph'], ['Reports', '/reports'], ['About', '/about'],
+  ['Overview', '/', 'home'], ['Analyzer', '/analyzer', 'search'], ['Evidence', '/evidence', 'file'],
+  ['Research chat', '/chat', 'chat'], ['Target graph', '/graph', 'graph'], ['Reports', '/reports', 'report'], ['About', '/about', 'info'],
 ]
 
 export function BrandMark() {
@@ -20,6 +21,13 @@ export function BrandMark() {
 export default function Navbar() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
+  const navRef = useRef(null)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 18)
+    update(); window.addEventListener("scroll", update, {passive:true})
+    return () => window.removeEventListener("scroll", update)
+  }, [])
   useEffect(() => setOpen(false), [location.pathname])
   useEffect(() => {
     if (!open) return
@@ -29,12 +37,16 @@ export default function Navbar() {
         document.getElementById('nav-menu-toggle')?.focus()
       }
     }
+    const outside = event => { if (!navRef.current?.contains(event.target)) setOpen(false) }
+    const resize = () => { if (window.innerWidth > 1180) setOpen(false) }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', outside)
+    window.addEventListener('resize', resize)
+    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', outside); window.removeEventListener('resize', resize) }
   }, [open])
   return <>
     <a href="#main-content" className="skip-link">Skip to main content</a>
-    <nav className="site-navbar" aria-label="Main navigation">
+    <nav ref={navRef} className={`site-navbar ${scrolled ? "is-scrolled" : ""} ${open ? "menu-expanded" : ""}`} aria-label="Main navigation">
       <div className="container navbar-inner">
         <Link to="/" className="navbar-brand" aria-label="NeuroRepurpose AI — home">
           <BrandMark />
@@ -47,8 +59,8 @@ export default function Navbar() {
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">{open ? <path d="M6 6l12 12M18 6L6 18"/> : <path d="M4 6h16M4 12h16M4 18h16"/>}</svg>
         </button>
         <div id="site-navigation" className={`navbar-nav-links ${open ? 'is-open' : ''}`}>
-          {navigation.map(([label, path]) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setOpen(false)} className={({isActive}) => `nav-menu-link ${isActive ? 'is-active' : ''}`}>{label}</NavLink>)}
-          <NavLink to="/workspace" onClick={() => setOpen(false)} className={({isActive}) => `navbar-cta ${isActive ? 'is-active' : ''}`}>Workspace <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></NavLink>
+          {navigation.map(([label, path, icon]) => <NavLink key={path} to={path} end={path === '/'} onClick={() => setOpen(false)} className={({isActive}) => `nav-menu-link ${isActive ? 'is-active' : ''}`}><UiIcon name={icon} size={17}/><span>{label}</span></NavLink>)}
+          <NavLink to="/workspace" onClick={() => setOpen(false)} className={({isActive}) => `navbar-cta ${isActive ? 'is-active' : ''}`}><UiIcon name="workspace" size={17}/> Workspace <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></NavLink>
         </div>
       </div>
     </nav>

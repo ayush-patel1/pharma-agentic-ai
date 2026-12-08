@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import MolecularExplorer from '../components/MolecularExplorer'
+import UiIcon from '../components/UiIcon'
 
 const agents = [
   { number: '01', title: 'Research planning', label: 'PLAN', text: 'Turn a question into an evidence-seeking strategy across compounds, pathways and indications.' },
@@ -10,9 +12,9 @@ const agents = [
 ]
 
 const capabilities = [
-  { icon: '◇', index: '01', tag: 'EVIDENCE', title: 'From literature to clarity.', text: 'Bring scattered papers into an explorable evidence matrix, with claims linked to the original publications.', route: '/evidence', cta: 'Explore evidence' },
-  { icon: '⌘', index: '02', tag: 'NETWORKS', title: 'Connect the molecular dots.', text: 'Explore the relationships between compounds, proteins, pathways and potential research indications.', route: '/graph', cta: 'View target graph' },
-  { icon: '✳', index: '03', tag: 'RESEARCH COPILOT', title: 'Ask better questions.', text: 'Use research chat to investigate your active corpus and inspect citations instead of relying on unsupported answers.', route: '/chat', cta: 'Open research chat' },
+  { icon: 'file', index: '01', tag: 'EVIDENCE', title: 'From literature to clarity.', text: 'Bring scattered papers into an explorable evidence matrix, with claims linked to the original publications.', route: '/evidence', cta: 'Explore evidence' },
+  { icon: 'graph', index: '02', tag: 'NETWORKS', title: 'Connect the molecular dots.', text: 'Explore the relationships between compounds, proteins, pathways and potential research indications.', route: '/graph', cta: 'View target graph' },
+  { icon: 'chat', index: '03', tag: 'RESEARCH COPILOT', title: 'Ask better questions.', text: 'Use research chat to investigate your active corpus and inspect citations instead of relying on unsupported answers.', route: '/chat', cta: 'Open research chat' },
 ]
 
 const faqs = [
@@ -22,64 +24,27 @@ const faqs = [
   { question: 'Does it recommend clinical treatment?', answer: 'No. It explores drug-repurposing hypotheses and synthesizes research literature; it does not establish safety, efficacy, clinical protocols, or regulatory approval.' },
 ]
 
-const rungs = Array.from({ length: 17 }, (_, i) => i)
-
-function MolecularScene() {
-  const [paused, setPaused] = useState(false)
-  return (
-    <div className={`nr-scene ${paused ? 'nr-scene-paused' : ''}`}>
-      <div className="nr-scene-header">
-        <span className="nr-scene-heading"><span className="nr-live-dot" /> MOLECULAR EXPLORER</span>
-        <button type="button" className="nr-motion-toggle" onClick={() => setPaused(p => !p)} aria-label={paused ? 'Play molecule animation' : 'Pause molecule animation'}>{paused ? '▶ Play' : 'Ⅱ Pause'}</button>
-      </div>
-      <div className="nr-viewport" role="img" aria-label="Decorative rotating three-dimensional DNA-inspired molecular structure. This is a conceptual visualization, not a scientific model.">
-        <div className="nr-grid-floor" />
-        <div className="nr-orbit nr-orbit-a" />
-        <div className="nr-orbit nr-orbit-b" />
-        <div className="nr-orbit nr-orbit-c" />
-        <div className="nr-ambient nr-ambient-a" />
-        <div className="nr-ambient nr-ambient-b" />
-        <div className="nr-helix-shell">
-          <div className="nr-helix">
-            {rungs.map(i => (
-              <div className="nr-rung" key={i} style={{ top: `${7 + i * 5.35}%`, transform: `translateX(-50%) rotateY(${i * 36}deg)` }}>
-                <span className="nr-atom nr-atom-left" />
-                <span className="nr-bond" />
-                <span className="nr-atom nr-atom-right" />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="nr-float-label nr-float-top"><span className="nr-label-icon">✧</span><span>Target mapping <small>MOLECULAR CONTEXT</small></span></div>
-        <div className="nr-float-label nr-float-bottom"><span className="nr-label-icon nr-label-mint">◎</span><span>Evidence linked <small>TRACEABLE SOURCES</small></span></div>
-        <div className="nr-coordinate nr-coordinate-left">X  /  0.246</div>
-        <div className="nr-coordinate nr-coordinate-right">Y  /  0.812</div>
-      </div>
-      <div className="nr-scene-footer"><span><span className="nr-live-dot" /> CONCEPT VISUALIZATION</span><span>INTERACTIVE 3D / DNA</span></div>
-    </div>
-  )
-}
-
 export default function HomeImmersive() {
   const [openFaq, setOpenFaq] = useState(0)
+  const [activeStage, setActiveStage] = useState(0)
   return (
     <div className="nr-home">
       <section className="nr-hero" aria-labelledby="nr-hero-title">
         <div className="nr-hero-halo" aria-hidden="true" />
         <div className="nr-content nr-hero-layout">
           <div className="nr-hero-copy">
-            <div className="nr-eyebrow"><span className="nr-eyebrow-line" /> AI-POWERED BIOMEDICAL RESEARCH <span className="nr-eyebrow-spark">✳</span></div>
-            <h1 id="nr-hero-title">A new lens on <em>what medicine</em> could become.</h1>
+            <div className="nr-eyebrow"><span className="nr-eyebrow-line" /> AI-POWERED BIOMEDICAL RESEARCH <span className="nr-eyebrow-spark"><UiIcon name="atom" size={20}/></span></div>
+            <h1 id="nr-hero-title">Discover new possibilities in <em>existing medicines.</em></h1>
             <p className="nr-hero-lead">Find overlooked connections in biomedical literature. Explore drug-repurposing hypotheses with multi-agent AI, source-linked evidence and molecular context—all in one research workspace.</p>
             <div className="nr-hero-actions">
               <Link className="nr-button nr-button-primary" to="/analyzer">Start exploring <span aria-hidden="true">→</span></Link>
               <Link className="nr-button nr-button-outline" to="/workspace">Open workspace <span aria-hidden="true">→</span></Link>
             </div>
-            <div className="nr-trust"><div className="nr-trust-icons" aria-hidden="true"><span>⌕</span><span>◎</span><span>✧</span></div><p>Built for curious minds in biomedical research.<br /><strong>Grounded in papers. Guided by evidence.</strong></p></div>
+            <div className="nr-trust"><div className="nr-trust-icons" aria-hidden="true"><span><UiIcon name="search" size={15}/></span><span><UiIcon name="atom" size={15}/></span><span><UiIcon name="shield" size={15}/></span></div><p>Built for curious minds in biomedical research.<br /><strong>Grounded in papers. Guided by evidence.</strong></p></div>
           </div>
-          <MolecularScene />
+          <MolecularExplorer />
         </div>
-        <div className="nr-content nr-source-band"><span className="nr-source-label">RESEARCH, CONNECTED</span><span>PubMed</span><span className="nr-source-cross">✳</span><span>Europe PMC</span><span className="nr-source-cross">✳</span><span>Evidence intelligence</span><span className="nr-source-cross">✳</span><span>Multi-agent AI</span></div>
+        <div className="nr-content nr-source-band"><span className="nr-source-label">RESEARCH, CONNECTED</span><span>PubMed</span><span className="nr-source-cross" aria-hidden="true"><UiIcon name="atom" size={17}/></span><span>Europe PMC</span><span className="nr-source-cross" aria-hidden="true"><UiIcon name="atom" size={17}/></span><span>Evidence intelligence</span><span className="nr-source-cross" aria-hidden="true"><UiIcon name="atom" size={17}/></span><span>Multi-agent AI</span></div>
       </section>
 
       <section className="nr-section nr-intro-section" aria-labelledby="nr-intro-title">
@@ -91,7 +56,7 @@ export default function HomeImmersive() {
           <div className="nr-feature-grid">
             {capabilities.map(feature => (
               <Link to={feature.route} className="nr-feature-card" key={feature.index}>
-                <div className="nr-feature-top"><span className="nr-feature-symbol" aria-hidden="true">{feature.icon}</span><span className="nr-feature-index">{feature.index} / 03</span></div>
+                <div className="nr-feature-top"><span className="nr-feature-symbol" aria-hidden="true"><UiIcon name={feature.icon} size={27}/></span><span className="nr-feature-index">{feature.index} / 03</span></div>
                 <span className="nr-feature-tag">{feature.tag}</span>
                 <h3>{feature.title}</h3>
                 <p>{feature.text}</p>
@@ -107,14 +72,15 @@ export default function HomeImmersive() {
           <div className="nr-process-heading"><div><span className="nr-kicker">02 / HOW IT WORKS</span><h2 id="nr-process-title">A research team.<br /><em>Built into your workflow.</em></h2></div><p>Specialized agents move a question from discovery to an inspectable research summary, while keeping the human researcher in control.</p></div>
           <div className="nr-process-grid">
             {agents.map((agent, index) => (
-              <div className="nr-process-card" key={agent.number}>
+              <button type="button" className={`nr-process-card ${activeStage===index ? "is-selected" : ""}`} aria-pressed={activeStage===index} onClick={()=>setActiveStage(index)} key={agent.number}>
                 <div className="nr-process-numbers"><span>{agent.number}</span><span aria-hidden="true">{index === agents.length - 1 ? '✓' : '→'}</span></div>
                 <span className="nr-process-label">{agent.label}</span>
                 <h3>{agent.title}</h3>
                 <p>{agent.text}</p>
-              </div>
+              </button>
             ))}
           </div>
+          <div className="nr-process-detail" aria-live="polite"><div><span>STAGE {agents[activeStage].number} / 05</span><strong>{agents[activeStage].title}</strong><p>{agents[activeStage].text}</p></div><Link to={["/analyzer","/analyzer","/evidence","/evidence","/reports"][activeStage]}>Explore this stage <UiIcon name="arrow" size={16}/></Link></div>
           <div className="nr-process-footnote"><span className="nr-small-orb" /> Seven underlying workflow nodes cooperate across these five research stages. Verification helps flag gaps; it does not replace expert evaluation.</div>
         </div>
       </section>
@@ -131,7 +97,7 @@ export default function HomeImmersive() {
                 <div><span className="nr-timeline-mark">02</span><span><strong>Compare study findings</strong><small>Claims, citations and contradictions</small></span><span className="nr-timeline-tag">REVIEW</span></div>
                 <div><span className="nr-timeline-mark">03</span><span><strong>Identify knowledge gaps</strong><small>Follow-up questions and synthesis</small></span><span className="nr-timeline-tag">DISCOVER</span></div>
               </div>
-              <div className="nr-console-bottom"><span>✳ Illustrative workflow, not live analysis</span><Link to="/reports">Explore reports →</Link></div>
+              <div className="nr-console-bottom"><span>Illustrative workflow, not live analysis</span><Link to="/reports">Explore reports →</Link></div>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import UiIcon from '../components/UiIcon'
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './EvidenceExplorer.css'
@@ -150,7 +151,7 @@ export default function EvidenceExplorer() {
               💬 Ask Chatbot About Evidence
             </Link>
             <Link to="/analyzer" className="btn btn-primary">
-              🔬 Run New Extraction
+              <UiIcon name="search" size={16}/> Run New Extraction
             </Link>
           </div>
         </header>
@@ -238,7 +239,7 @@ export default function EvidenceExplorer() {
 
                   {/* Source Metadata */}
                   <div className="claim-source-meta">
-                    <span className="meta-icon">📄</span>
+                    <span className="meta-icon"><UiIcon name="file" size={15}/></span>
                     <span className="source-title-text">{claim.source_title}</span>
                     {claim.source_id && (
                       <a 
@@ -303,7 +304,7 @@ export default function EvidenceExplorer() {
 
             <div className="glass-panel discordant-card">
               <div className="concordance-header">
-                <span className="concordance-icon orange">⚡</span>
+                <span className="concordance-icon orange"><UiIcon name="bolt" size={22}/></span>
                 <div>
                   <h4>Discordant Findings & Contradictions</h4>
                   <p>Divergences between models, dosage thresholds, or contradictory study outcomes.</p>

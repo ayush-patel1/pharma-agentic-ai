@@ -1,3 +1,4 @@
+import UiIcon from '../components/UiIcon'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import './Analyzer.css'
@@ -304,14 +305,14 @@ export default function Analyzer() {
               className={`mode-tab-btn ${analysisMode === 'database' ? 'active' : ''}`}
               onClick={() => { setAnalysisMode('database'); setError(null); }}
             >
-              🔬 Hybrid Literature Search (PubMed + Europe PMC)
+              <UiIcon name="search" size={19}/> Hybrid Literature Search (PubMed + Europe PMC)
             </button>
             <button 
               type="button" 
               className={`mode-tab-btn ${analysisMode === 'pdf' ? 'active' : ''}`}
               onClick={() => { setAnalysisMode('pdf'); setError(null); }}
             >
-              📄 Upload & Analyze Research PDF
+              <UiIcon name="file" size={19}/> Upload & Analyze Research PDF
             </button>
           </div>
 
@@ -352,7 +353,7 @@ export default function Analyzer() {
                     ) : (
                       <>
                         <span>Run Investigation</span>
-                        <span className="btn-icon">🔬</span>
+                        <span className="btn-icon"><UiIcon name="search" size={17}/></span>
                       </>
                     )}
                   </button>
@@ -435,7 +436,7 @@ export default function Analyzer() {
                   />
                   {pdfFile ? (
                     <div className="file-preview-box">
-                      <span className="file-preview-icon">📄</span>
+                      <span className="file-preview-icon"><UiIcon name="file" size={25}/></span>
                       <div className="file-preview-details">
                         <h5>{pdfFile.name}</h5>
                         <p>{(pdfFile.size / 1024).toFixed(1)} KB</p>
@@ -485,7 +486,7 @@ export default function Analyzer() {
                     ) : (
                       <>
                         <span>Analyze PDF</span>
-                        <span className="btn-icon">⚡</span>
+                        <span className="btn-icon"><UiIcon name="bolt" size={17}/></span>
                       </>
                     )}
                   </button>
@@ -580,7 +581,7 @@ export default function Analyzer() {
                   💬 Research Chatbot
                 </Link>
                 <Link to="/graph" className="btn btn-secondary">
-                  🧬 Target Graph
+                  <UiIcon name="graph" size={17}/> Target Graph
                 </Link>
                 <Link to="/reports" className="btn btn-primary">
                   📑 View Report Archive
@@ -591,7 +592,7 @@ export default function Analyzer() {
             {/* Dashboard Highlights */}
             <div className="results-metrics-grid">
               <div className="metric-box glass-panel">
-                <span className="metric-icon">📚</span>
+                <span className="metric-icon"><UiIcon name="file" size={22}/></span>
                 <div className="metric-details">
                   <h4>{result.papers?.length || 0}</h4>
                   <p>Sources Indexed</p>
@@ -654,7 +655,7 @@ export default function Analyzer() {
             {result.papers?.length > 0 && (
               <section className="publications-section">
                 <h3 className="section-title-clinical">
-                  📚 Peer-Reviewed Literature Records ({result.papers.length})
+                  Peer-Reviewed Literature Records ({result.papers.length})
                 </h3>
                 <div className="papers-grid">
                   {result.papers.map((paper, i) => {

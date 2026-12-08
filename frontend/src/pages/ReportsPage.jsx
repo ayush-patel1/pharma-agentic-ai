@@ -1,3 +1,4 @@
+import UiIcon from '../components/UiIcon'
 import { useState, useEffect } from 'react'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
@@ -153,7 +154,7 @@ export default function ReportsPage() {
                 ⬇️ JSON Data
               </button>
               <button type="button" className="btn btn-primary btn-sm" onClick={handleDownloadPDF}>
-                📄 Export PDF
+                <UiIcon name="file" size={16}/> Export PDF
               </button>
             </div>
           )}

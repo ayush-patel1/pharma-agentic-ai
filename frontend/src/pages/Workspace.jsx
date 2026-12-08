@@ -1,3 +1,4 @@
+import UiIcon from '../components/UiIcon'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './Workspace.css'
@@ -95,7 +96,7 @@ export default function Workspace() {
               + New Project
             </button>
             <Link to="/analyzer" className="btn btn-primary">
-              🔬 New Literature Run
+              <UiIcon name="search" size={16}/> New Literature Run
             </Link>
           </div>
         </header>
@@ -103,28 +104,28 @@ export default function Workspace() {
         {/* Workspace Quick Metric Cards */}
         <div className="workspace-metrics-grid">
           <div className="metric-panel glass-panel">
-            <span className="metric-icon">📁</span>
+            <span className="metric-icon"><UiIcon name="folder" size={23}/></span>
             <div>
               <h3>{projects.length || 1}</h3>
               <p>Active Projects</p>
             </div>
           </div>
           <div className="metric-panel glass-panel">
-            <span className="metric-icon">⚡</span>
+            <span className="metric-icon"><UiIcon name="bolt" size={23}/></span>
             <div>
               <h3>{runs.length}</h3>
               <p>Executed Analyses</p>
             </div>
           </div>
           <div className="metric-panel glass-panel">
-            <span className="metric-icon">📑</span>
+            <span className="metric-icon"><UiIcon name="file" size={23}/></span>
             <div>
               <h3>{runs.reduce((acc, r) => acc + (r.paper_count || 0), 0) || 5}</h3>
               <p>Indexed Publications</p>
             </div>
           </div>
           <div className="metric-panel glass-panel">
-            <span className="metric-icon">✓</span>
+            <span className="metric-icon"><UiIcon name="check" size={23}/></span>
             <div>
               <h3>{runs.reduce((acc, r) => acc + (r.claim_count || 0), 0) || 4}</h3>
               <p>Verified Claims</p>
@@ -135,25 +136,25 @@ export default function Workspace() {
         {/* Action Hub */}
         <div className="action-hub-grid">
           <Link to="/analyzer" className="hub-card glass-panel-glow">
-            <span className="hub-icon">🔬</span>
+            <span className="hub-icon"><UiIcon name="search" size={23}/></span>
             <h4>Research Analyzer</h4>
             <p>Execute hybrid PubMed and Europe PMC searches with BM25 reranking or upload study PDFs.</p>
             <span className="hub-link">Open Analyzer →</span>
           </Link>
           <Link to="/evidence" className="hub-card glass-panel">
-            <span className="hub-icon">⚖️</span>
+            <span className="hub-icon"><UiIcon name="shield" size={23}/></span>
             <h4>Evidence Explorer</h4>
             <p>Audit claim-level citations, inspect verbatim source passages, and explore candidate research gaps.</p>
             <span className="hub-link">Explore Evidence →</span>
           </Link>
           <Link to="/chat" className="hub-card glass-panel">
-            <span className="hub-icon">💬</span>
+            <span className="hub-icon"><UiIcon name="chat" size={23}/></span>
             <h4>Research Chatbot</h4>
             <p>Investigate hypotheses conversationally with an AI assistant grounded strictly in your retrieved papers.</p>
             <span className="hub-link">Start Chat →</span>
           </Link>
           <Link to="/graph" className="hub-card glass-panel">
-            <span className="hub-icon">🧬</span>
+            <span className="hub-icon"><UiIcon name="atom" size={23}/></span>
             <h4>Biological Target Map</h4>
             <p>Explore molecular target bindings, Kd affinities, and downstream signaling pathways.</p>
             <span className="hub-link">View Target Graph →</span>
@@ -176,7 +177,7 @@ export default function Workspace() {
             <div className="loading-state-p">Loading research runs...</div>
           ) : runs.length === 0 ? (
             <div className="empty-runs-state">
-              <div className="empty-runs-icon">📚</div><h4>No investigations yet</h4><p>Your literature searches and evidence syntheses will appear here once you run an analysis.</p>
+              <div className="empty-runs-icon"><UiIcon name="file" size={32}/></div><h4>No investigations yet</h4><p>Your literature searches and evidence syntheses will appear here once you run an analysis.</p>
               <Link to="/analyzer" className="btn btn-primary btn-sm">Start first investigation</Link>
             </div>
           ) : (

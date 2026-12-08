@@ -1,3 +1,4 @@
+import UiIcon from '../components/UiIcon'
 import { useState, useEffect, useRef } from 'react'
 import './ResearchChat.css'
 
@@ -246,7 +247,7 @@ export default function ResearchChat() {
                 className={`session-tab-btn ${activeSessionId === s.id ? 'active' : ''}`}
                 onClick={() => setActiveSessionId(s.id)}
               >
-                <span className="session-icon">💬</span>
+                <span className="session-icon"><UiIcon name="chat" size={17}/></span>
                 <span className="session-title-text">{s.title}</span>
               </button>
             ))}
@@ -273,10 +274,11 @@ export default function ResearchChat() {
 
           {/* Message Stream */}
           <div className="chat-messages-scroll">
+            {messages.length === 0 && !sending && <div className="chat-empty-state"><span><UiIcon name="atom" size={30}/></span><h3>Start with a research question</h3><p>{sessionReady ? "Ask about the active evidence corpus, compare study findings, or upload a research PDF." : "Connecting to the research workspace. If this persists, use New to start another conversation."}</p></div>}
             {messages.map((msg, i) => (
               <div key={msg.id || i} className={`chat-message-row ${msg.role}`}>
                 <div className="message-avatar">
-                  {msg.role === 'assistant' ? '🧬' : '👤'}
+                  <UiIcon name={msg.role === 'assistant' ? 'atom' : 'user'} size={19}/>
                 </div>
                 <div className="message-bubble">
                   <div className="message-role-name">
@@ -311,7 +313,7 @@ export default function ResearchChat() {
 
             {sending && (
               <div className="chat-message-row assistant">
-                <div className="message-avatar">🧬</div>
+                <div className="message-avatar"><UiIcon name="atom" size={19}/></div>
                 <div className="message-bubble thinking">
                   <span className="premium-spinner" />
                   <span>Synthesizing evidence across active research corpus...</span>
@@ -324,10 +326,10 @@ export default function ResearchChat() {
           {/* Input Bar */}
           <form className="chat-input-bar" onSubmit={(e) => { e.preventDefault(); handleSendMessage() }}>
             <div className="chat-upload-controls">
-              <label className="pdf-upload-btn" title="Attach a PDF">📎 Upload PDF
+              <label className="pdf-upload-btn" title="Attach a PDF"><UiIcon name="file" size={16}/> Upload PDF
                 <input type="file" accept="application/pdf,.pdf" hidden onChange={e => { const file=e.target.files?.[0]; if(file && file.size > 15*1024*1024) { alert('PDF must be 15 MB or smaller'); e.target.value=''; return; } if(file && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) { alert('Please select a PDF file'); e.target.value=''; return; } setAttachedPdf(file || null); e.target.value=''; }} disabled={sending || !sessionReady}/>
               </label>
-              {attachedPdf && <div className="pdf-file-chip"><span>📄 {attachedPdf.name}</span><button type="button" onClick={() => setAttachedPdf(null)} aria-label="Remove attachment">×</button></div>}
+              {attachedPdf && <div className="pdf-file-chip"><span><UiIcon name="file" size={15}/> {attachedPdf.name}</span><button type="button" onClick={() => setAttachedPdf(null)} aria-label="Remove attachment">×</button></div>}
             </div>
             <input type="text" placeholder="Ask a scientific question, compare findings, or verify a hypothesis..." value={inputPrompt} onChange={e => setInputPrompt(e.target.value)} disabled={sending || !sessionReady}/>
             <button type="submit" className="btn btn-primary" disabled={sending || (!inputPrompt.trim() && !attachedPdf) || !sessionReady}>Send ↵</button>

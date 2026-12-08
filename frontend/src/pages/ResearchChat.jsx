@@ -50,7 +50,8 @@ export default function ResearchChat() {
   }, [activeSessionId])
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const scroller = messagesEndRef.current?.parentElement
+    if (scroller) scroller.scrollTop = scroller.scrollHeight
   }, [messages, sending])
 
   const loadProjects = async () => {

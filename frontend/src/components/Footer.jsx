@@ -7,11 +7,11 @@ const toolLinks = [['Workspace','/workspace'],['Drug analyzer','/analyzer'],['Ev
 
 export default function Footer(){
   return <footer className="site-footer" aria-label="Site footer">
-    <div className="container footer-top-action"><div><span>NEUROREPURPOSE AI / RESEARCH PLATFORM</span><h2>Keep discovery moving.</h2></div><Link to="/workspace" className="footer-action-button">Open workspace <UiIcon name="arrow" size={18}/></Link></div>
+    <div className="container footer-top-action"><div><span>NEUROREPURPOSE AI / RESEARCH PLATFORM</span><h2>Continue your research.</h2></div><Link to="/workspace" className="footer-action-button">Open workspace <UiIcon name="arrow" size={18}/></Link></div>
     <div className="container footer-redesign-grid">
       <div className="footer-brand-column">
         <Link to="/" className="footer-brand-link" aria-label="NeuroRepurpose AI — home"><BrandMark/><span className="footer-logo-text">Neuro<span className="accent">Repurpose</span><span className="tag">AI</span></span></Link>
-        <p className="footer-tagline">Precision pharma intelligence. Explore evidence, connect insights, and investigate new therapeutic possibilities.</p>
+        <p className="footer-tagline">AI-assisted drug-repurposing research, with evidence exploration and source-linked reports.</p>
         <span className="footer-research-label"><span aria-hidden="true"/> Research &amp; discovery platform</span>
       </div>
       <div className="footer-links-column"><h3>Research tools</h3>{toolLinks.map(([label,path]) => <Link key={path} to={path}>{label}</Link>)}</div>

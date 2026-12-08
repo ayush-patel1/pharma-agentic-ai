@@ -22,12 +22,6 @@ export default function Navbar() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const navRef = useRef(null)
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 18)
-    update(); window.addEventListener("scroll", update, {passive:true})
-    return () => window.removeEventListener("scroll", update)
-  }, [])
   useEffect(() => setOpen(false), [location.pathname])
   useEffect(() => {
     if (!open) return
@@ -46,14 +40,14 @@ export default function Navbar() {
   }, [open])
   return <>
     <a href="#main-content" className="skip-link">Skip to main content</a>
-    <nav ref={navRef} className={`site-navbar ${scrolled ? "is-scrolled" : ""} ${open ? "menu-expanded" : ""}`} aria-label="Main navigation">
+    <nav ref={navRef} className={`site-navbar ${open ? "menu-expanded" : ""}`} aria-label="Main navigation">
       <div className="nav-reading-progress" aria-hidden="true"><span /></div>
       <div className="container navbar-inner">
         <Link to="/" className="navbar-brand" aria-label="NeuroRepurpose AI — home">
           <BrandMark />
           <div className="brand-text-block">
             <span className="brand-name">Neuro<span className="brand-highlight">Repurpose</span><span className="brand-version-tag">AI</span></span>
-            <span className="brand-sub">Precision pharma intelligence</span>
+            <span className="brand-sub">Drug repurposing research</span>
           </div>
         </Link>
         <button id="nav-menu-toggle" className="nav-menu-toggle" type="button" aria-expanded={open} aria-controls="site-navigation" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setOpen(value => !value)}>

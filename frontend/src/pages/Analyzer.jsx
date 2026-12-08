@@ -11,7 +11,7 @@ export default function Analyzer() {
   const qWords = qParam ? qParam.split(' ') : []
 
   const [drug, setDrug] = useState(searchParams.get('drug') || (qWords.length > 0 ? qWords[0] : 'Metformin'))
-  const [disease, setDisease] = useState(searchParams.get('disease') || (qWords.length > 1 ? qWords.slice(1).join(' ') : "Alzheimer's"))
+  const [disease, setDisease] = useState(searchParams.get('disease') ?? (qWords.length > 1 ? qWords.slice(1).join(' ') : "Alzheimer's"))
   const [yearMin, setYearMin] = useState('')
   const [yearMax, setYearMax] = useState('')
   const [includeEuropePmc, setIncludeEuropePmc] = useState(true)

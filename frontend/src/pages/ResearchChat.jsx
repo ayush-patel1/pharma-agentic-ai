@@ -33,7 +33,11 @@ export default function ResearchChat() {
   const [followUps, setFollowUps] = useState([])
   const messagesEndRef = useRef(null)
   const sessionIdRef = useRef(null)
-  const [sessionReady, setSessionReady] = useState(false)\n  const [projects, setProjects] = useState([])\n  const [selectedProjectId, setSelectedProjectId] = useState('default')\n  const [showProjectForm, setShowProjectForm] = useState(false)\n  const [newProjectName, setNewProjectName] = useState('')
+  const [sessionReady, setSessionReady] = useState(false)
+  const [projects, setProjects] = useState([])
+  const [selectedProjectId, setSelectedProjectId] = useState('default')
+  const [showProjectForm, setShowProjectForm] = useState(false)
+  const [newProjectName, setNewProjectName] = useState('')
 
   useEffect(() => {
     loadSessions()
@@ -49,7 +53,29 @@ export default function ResearchChat() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, sending])
 
-  const loadProjects = async () => {\n    try {\n      const res = await fetch(`${API_BASE}/projects`)\n      if (res.ok) setProjects(await res.json())\n    } catch (err) { console.warn('Error loading projects:', err) }\n  }\n\n  const createProjectForChat = async (e) => {\n    e.preventDefault()\n    if (!newProjectName.trim()) return\n    try {\n      const res = await fetch(`${API_BASE}/projects`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newProjectName.trim(), description: 'Created from Research Chat' }) })\n      if (!res.ok) throw new Error('Project creation failed')\n      const project = await res.json()\n      setProjects(prev => [...prev, project])\n      setSelectedProjectId(project.id)\n      setNewProjectName('')\n      setShowProjectForm(false)\n      await createNewSession('New research conversation', project.id)\n    } catch (err) { console.warn(err); alert('Could not create project. Please try again.') }\n  }\n\n  const loadSessions = async () => {
+  const loadProjects = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/projects`)
+      if (res.ok) setProjects(await res.json())
+    } catch (err) { console.warn('Error loading projects:', err) }
+  }
+
+  const createProjectForChat = async (e) => {
+    e.preventDefault()
+    if (!newProjectName.trim()) return
+    try {
+      const res = await fetch(`${API_BASE}/projects`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newProjectName.trim(), description: 'Created from Research Chat' }) })
+      if (!res.ok) throw new Error('Project creation failed')
+      const project = await res.json()
+      setProjects(prev => [...prev, project])
+      setSelectedProjectId(project.id)
+      setNewProjectName('')
+      setShowProjectForm(false)
+      await createNewSession('New research conversation', project.id)
+    } catch (err) { console.warn(err); alert('Could not create project. Please try again.') }
+  }
+
+  const loadSessions = async () => {
     try {
       const res = await fetch(`${API_BASE}/chat/sessions`)
       if (res.ok) {

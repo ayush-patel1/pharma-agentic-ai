@@ -72,7 +72,7 @@ export default function HomeImmersive() {
             <h1 id="nr-hero-title">A new lens on <em>what medicine</em> could become.</h1>
             <p className="nr-hero-lead">Find overlooked connections in biomedical literature. Explore drug-repurposing hypotheses with multi-agent AI, source-linked evidence and molecular context—all in one research workspace.</p>
             <div className="nr-hero-actions">
-              <Link className="nr-button nr-button-primary" to="/analyzer">Start exploring <span aria-hidden="true">↗</span></Link>
+              <Link className="nr-button nr-button-primary" to="/analyzer">Start exploring <span aria-hidden="true">→</span></Link>
               <Link className="nr-button nr-button-outline" to="/workspace">Open workspace <span aria-hidden="true">→</span></Link>
             </div>
             <div className="nr-trust"><div className="nr-trust-icons" aria-hidden="true"><span>⌕</span><span>◎</span><span>✧</span></div><p>Built for curious minds in biomedical research.<br /><strong>Grounded in papers. Guided by evidence.</strong></p></div>
@@ -95,7 +95,7 @@ export default function HomeImmersive() {
                 <span className="nr-feature-tag">{feature.tag}</span>
                 <h3>{feature.title}</h3>
                 <p>{feature.text}</p>
-                <span className="nr-feature-link">{feature.cta} <span aria-hidden="true">↗</span></span>
+                <span className="nr-feature-link">{feature.cta} <span aria-hidden="true">→</span></span>
               </Link>
             ))}
           </div>
@@ -108,7 +108,7 @@ export default function HomeImmersive() {
           <div className="nr-process-grid">
             {agents.map((agent, index) => (
               <div className="nr-process-card" key={agent.number}>
-                <div className="nr-process-numbers"><span>{agent.number}</span><span aria-hidden="true">{index === agents.length - 1 ? '✓' : '↗'}</span></div>
+                <div className="nr-process-numbers"><span>{agent.number}</span><span aria-hidden="true">{index === agents.length - 1 ? '✓' : '→'}</span></div>
                 <span className="nr-process-label">{agent.label}</span>
                 <h3>{agent.title}</h3>
                 <p>{agent.text}</p>
@@ -121,7 +121,7 @@ export default function HomeImmersive() {
 
       <section className="nr-section nr-spotlight-section" aria-labelledby="nr-spotlight-title">
         <div className="nr-content nr-spotlight-layout">
-          <div className="nr-spotlight-copy"><span className="nr-kicker">03 / FROM QUESTION TO CONTEXT</span><h2 id="nr-spotlight-title">Follow the evidence. <em>Not the hype.</em></h2><p>Move beyond a wall of search results. See how an investigation unfolds across literature discovery, evidence analysis and an exportable, source-linked report.</p><Link to="/analyzer" className="nr-button nr-button-primary">Launch research analyzer <span aria-hidden="true">↗</span></Link></div>
+          <div className="nr-spotlight-copy"><span className="nr-kicker">03 / FROM QUESTION TO CONTEXT</span><h2 id="nr-spotlight-title">Follow the evidence. <em>Not the hype.</em></h2><p>Move beyond a wall of search results. See how an investigation unfolds across literature discovery, evidence analysis and an exportable, source-linked report.</p><Link to="/analyzer" className="nr-button nr-button-primary">Launch research analyzer <span aria-hidden="true">→</span></Link></div>
           <div className="nr-console" aria-label="Illustrative research workflow preview">
             <div className="nr-console-top"><div className="nr-console-lights" aria-hidden="true"><i /><i /><i /></div><span>RESEARCH / WORKFLOW PREVIEW</span><span className="nr-console-stars">✦</span></div>
             <div className="nr-console-body">
@@ -131,15 +131,15 @@ export default function HomeImmersive() {
                 <div><span className="nr-timeline-mark">02</span><span><strong>Compare study findings</strong><small>Claims, citations and contradictions</small></span><span className="nr-timeline-tag">REVIEW</span></div>
                 <div><span className="nr-timeline-mark">03</span><span><strong>Identify knowledge gaps</strong><small>Follow-up questions and synthesis</small></span><span className="nr-timeline-tag">DISCOVER</span></div>
               </div>
-              <div className="nr-console-bottom"><span>✳ Illustrative workflow, not live analysis</span><Link to="/reports">Explore reports ↗</Link></div>
+              <div className="nr-console-bottom"><span>✳ Illustrative workflow, not live analysis</span><Link to="/reports">Explore reports →</Link></div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="nr-section nr-faq-section" aria-labelledby="nr-faq-title"><div className="nr-content nr-faq-layout"><div><span className="nr-kicker">04 / GOOD TO KNOW</span><h2 id="nr-faq-title">Questions, <em>answered.</em></h2><p>Understand the research scope, where evidence comes from and what the platform can—and cannot—tell you.</p><Link to="/about" className="nr-text-link">Read the methodology ↗</Link></div><div className="nr-faq-items">{faqs.map((faq, index) => <div className={`nr-faq-item ${openFaq === index ? 'nr-faq-open' : ''}`} key={faq.question}><button type="button" aria-expanded={openFaq === index} aria-controls={`nr-faq-answer-${index}`} onClick={() => setOpenFaq(current => current === index ? -1 : index)}><span>{faq.question}</span><span className="nr-faq-icon" aria-hidden="true">{openFaq === index ? '−' : '+'}</span></button>{openFaq === index && <p id={`nr-faq-answer-${index}`}>{faq.answer}</p>}</div>)}</div></div></section>
+      <section className="nr-section nr-faq-section" aria-labelledby="nr-faq-title"><div className="nr-content nr-faq-layout"><div><span className="nr-kicker">04 / GOOD TO KNOW</span><h2 id="nr-faq-title">Questions, <em>answered.</em></h2><p>Understand the research scope, where evidence comes from and what the platform can—and cannot—tell you.</p><Link to="/about" className="nr-text-link">Read the methodology →</Link></div><div className="nr-faq-items">{faqs.map((faq, index) => <div className={`nr-faq-item ${openFaq === index ? 'nr-faq-open' : ''}`} key={faq.question}><button type="button" aria-expanded={openFaq === index} aria-controls={`nr-faq-answer-${index}`} onClick={() => setOpenFaq(current => current === index ? -1 : index)}><span>{faq.question}</span><span className="nr-faq-icon" aria-hidden="true">{openFaq === index ? '−' : '+'}</span></button>{openFaq === index && <p id={`nr-faq-answer-${index}`}>{faq.answer}</p>}</div>)}</div></div></section>
 
-      <section className="nr-bottom-cta"><div className="nr-content nr-bottom-inner"><span className="nr-kicker">YOUR NEXT DISCOVERY STARTS WITH A QUESTION</span><h2>Go where the <em>evidence</em> leads.</h2><Link to="/workspace" className="nr-button nr-button-light">Enter the workspace <span aria-hidden="true">↗</span></Link><p>For research exploration only. Not medical advice, clinical decision support or evidence of safety and efficacy.</p></div></section>
+      <section className="nr-bottom-cta"><div className="nr-content nr-bottom-inner"><span className="nr-kicker">YOUR NEXT DISCOVERY STARTS WITH A QUESTION</span><h2>Go where the <em>evidence</em> leads.</h2><Link to="/workspace" className="nr-button nr-button-light">Enter the workspace <span aria-hidden="true">→</span></Link><p>For research exploration only. Not medical advice, clinical decision support or evidence of safety and efficacy.</p></div></section>
     </div>
   )
 }

@@ -16,6 +16,6 @@ export default function Footer(){
       <div className="footer-links-column"><h3>Explore</h3><Link to="/">Overview</Link><Link to="/about">About &amp; methodology</Link><Link to="/workspace">Start an investigation</Link></div>
       <div className="footer-disclaimer-column"><h3>Research disclaimer</h3><p>NeuroRepurpose AI is an exploratory research tool. Its outputs are not medical advice and are not a substitute for clinical evaluation or expert review.</p></div>
     </div>
-    <div className="footer-bottom"><div className="container footer-bottom-inner"><p className="footer-copyright">&copy; {new Date().getFullYear()} NeuroRepurpose AI. All rights reserved.</p><Link to="/about" className="footer-legal-link">About &amp; disclaimer ↗</Link></div></div>
+    <div className="footer-bottom"><div className="container footer-bottom-inner"><p className="footer-copyright">&copy; {new Date().getFullYear()} NeuroRepurpose AI. All rights reserved.</p><Link to="/about" className="footer-legal-link">About &amp; disclaimer →</Link></div></div>
   </footer>
 }

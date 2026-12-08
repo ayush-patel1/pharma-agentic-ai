@@ -1,5 +1,4 @@
 import json
-import io
 import logging
 import uuid
 from pathlib import Path
@@ -258,35 +257,42 @@ def run_query(q: QueryInput, db: Session = Depends(get_db)):
     )
 
 
+def _read_pdf_input(file: Optional[UploadFile], document_name: str, extracted_text: str, *, max_pages: int, max_chars: int):
+    """Accept browser-extracted/OCR text or a legacy multipart PDF upload."""
+    name = (file.filename if file is not None else document_name) or ""
+    name = name.replace("\\", "/").rsplit("/", 1)[-1]
+    if not name.lower().endswith(".pdf") or len(name) > 255:
+        raise HTTPException(status_code=415, detail="Choose a valid PDF document.")
+    if file is not None and file.size is not None and file.size > MAX_PDF_BYTES:
+        raise HTTPException(status_code=413, detail="The PDF exceeds the 15 MB upload limit.")
+    text = extracted_text.strip()[:max_chars]
+    if not text and file is not None:
+        try:
+            reader = pypdf.PdfReader(file.file)
+            if reader.is_encrypted and not reader.decrypt(""):
+                raise HTTPException(status_code=422, detail="This PDF is password-protected.")
+            text = "\n".join(page.extract_text() or "" for page in reader.pages[:max_pages]).strip()[:max_chars]
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail="The uploaded file could not be read as a valid PDF.") from exc
+    if sum(char.isalnum() for char in text) < 45:
+        raise HTTPException(status_code=422, detail="Not enough readable document text. Use the website's OCR or paste text from a clearer PDF.")
+    return name, text
+
+
 @app.post("/api/run-pdf", response_model=QueryOutput)
 @app.post("/run-pdf", response_model=QueryOutput)
 def run_pdf(
-    file: UploadFile = File(...),
+    file: Optional[UploadFile] = File(None),
+    document_name: str = Form(""),
+    extracted_text: str = Form(""),
     drug: str = Form(""),
     disease: str = Form(""),
     project_id: str = Form("default"),
     db: Session = Depends(get_db),
 ):
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=415, detail="Upload a file with a .pdf extension.")
-    if file.size is not None and file.size > MAX_PDF_BYTES:
-        raise HTTPException(status_code=413, detail="The PDF exceeds the 15 MB upload limit.")
-
-    try:
-        reader = pypdf.PdfReader(file.file)
-        if reader.is_encrypted and not reader.decrypt(""):
-            raise HTTPException(status_code=422, detail="This PDF is password-protected.")
-        extracted_text = "\n".join(
-            page.extract_text() or "" for page in reader.pages[:8]
-        ).strip()
-    except Exception as exc:
-        raise HTTPException(status_code=422, detail="The uploaded file could not be read as a valid PDF.") from exc
-
-    if len(extracted_text) < 60:
-        raise HTTPException(
-            status_code=422,
-            detail="No usable text was extracted. Scanned or image-only PDFs require OCR or manual entry.",
-        )
+    filename, extracted_text = _read_pdf_input(file, document_name, extracted_text, max_pages=8, max_chars=MAX_EXTRACTED_CHARS)
 
     detected_drug = drug.strip()
     detected_disease = disease.strip()
@@ -301,7 +307,7 @@ def run_pdf(
     detected_drug = detected_drug or "Investigational Compound"
     detected_disease = detected_disease or "Target Pathological Indication"
 
-    document_title = file.filename[:-4].replace("_", " ").replace("-", " ").strip().title()
+    document_title = filename[:-4].replace("_", " ").replace("-", " ").strip().title()
     sources = [{
         "pmid": f"UPLOAD-{uuid.uuid4().hex[:6].upper()}",
         "title": document_title,
@@ -509,40 +515,25 @@ def create_chat_session(payload: ChatSessionCreate, db: Session = Depends(get_db
 async def post_chat_pdf_message(
     session_id: str,
     content: str = Form("Please analyze the attached PDF."),
-    file: UploadFile = File(...),
+    file: Optional[UploadFile] = File(None),
+    document_name: str = Form(""),
+    extracted_text: str = Form(""),
     db: Session = Depends(get_db),
 ):
     session = db.query(ChatSession).filter_by(id=session_id).first()
     if not session:
         raise HTTPException(status_code=404, detail="Chat session not found.")
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Please upload a PDF file.")
-    data = await file.read()
-    if len(data) > MAX_PDF_BYTES:
-        raise HTTPException(status_code=413, detail="PDF exceeds the 15 MB limit.")
-    try:
-        reader = pypdf.PdfReader(io.BytesIO(data))
-        if reader.is_encrypted and not reader.decrypt(""):
-            raise HTTPException(status_code=422, detail="This PDF is password-protected.")
-        extracted = "\n".join(page.extract_text() or "" for page in reader.pages[:30])
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.exception("PDF extraction failed")
-        raise HTTPException(status_code=400, detail="Could not read this PDF.") from exc
-    extracted = extracted[:12000]
-    if not extracted.strip():
-        raise HTTPException(status_code=400, detail="No selectable text could be extracted from this PDF. Scanned PDFs require OCR.")
+    filename, extracted = _read_pdf_input(file, document_name, extracted_text, max_pages=30, max_chars=12000)
 
     question = content.strip() or "Summarize the document and identify its key biomedical findings."
     prompt = f"""You are NeuroRepurpose AI, a biomedical research assistant. Analyze the uploaded PDF text as document evidence, not PubMed evidence. Clearly identify statements derived from the uploaded document and avoid inventing citations. If the user asks about information beyond this document, say so.
 
 User question: {question}
 
-Uploaded PDF: {file.filename}
+Uploaded PDF: {filename}
 Extracted document text:
 {extracted}"""
-    user_msg = ChatMessage(session_id=session_id, role="user", content=f"Attached PDF: {file.filename}\nQuestion: {question}\n[Extracted text provided to assistant]")
+    user_msg = ChatMessage(session_id=session_id, role="user", content=f"Attached PDF: {filename}\nQuestion: {question}\n[Extracted text provided to assistant]")
     db.add(user_msg)
     db.commit()
     try:

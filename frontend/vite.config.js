@@ -15,6 +15,13 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // Tesseract resolves language files by their original filename.
+        assetFileNames: asset => asset.name === 'eng.traineddata.gz'
+          ? 'assets/[name][extname]' : 'assets/[name]-[hash][extname]',
+      },
+    }
   }
 })

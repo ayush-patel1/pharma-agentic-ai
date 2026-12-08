@@ -33,12 +33,7 @@ export default function ScrollMotion() {
       frame = 0
       const max = Math.max(0, root.scrollHeight - window.innerHeight)
       const progress = max ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
-      root.style.setProperty('--reading-progress', String(progress))
-      if (!media.matches && pathname === '/') {
-        root.style.setProperty('--hero-parallax', Math.min(window.scrollY * 0.12, 100) + 'px')
-      } else {
-        root.style.removeProperty('--hero-parallax')
-      }
+      document.querySelector('.nav-reading-progress > span')?.style.setProperty('transform', `scaleX(${progress})`)
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(updateScroll) }
     function watch(element) {
@@ -78,7 +73,7 @@ export default function ScrollMotion() {
           const el = entry.target
           observer.unobserve(el)
           if (el.matches(':focus-within')) return
-          el.style.setProperty('--reveal-delay', Math.min(index * 55, 165) + 'ms')
+          el.style.setProperty('--reveal-delay', Math.min(index * 25, 75) + 'ms')
           el.classList.add('scroll-revealed')
         })
       }, { threshold: 0.04, rootMargin: '0px 0px -5% 0px' })
@@ -118,8 +113,7 @@ export default function ScrollMotion() {
       window.removeEventListener('resize', schedule)
       media.removeEventListener('change', configure)
       if (frame) cancelAnimationFrame(frame)
-      root.style.removeProperty('--reading-progress')
-      root.style.removeProperty('--hero-parallax')
+      document.querySelector('.nav-reading-progress > span')?.style.removeProperty('transform')
     }
   }, [pathname])
   return null

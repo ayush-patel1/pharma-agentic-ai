@@ -150,3 +150,10 @@ body{background:var(--color-bg)!important}
 .chat-page .pdf-upload-btn{display:inline-flex;gap:6px;align-items:center;justify-content:center}
 .chat-page .pdf-file-chip span{display:flex;gap:6px;align-items:center}
 @media(max-width:560px){.chat-page .chat-input-bar input{width:100%!important;flex:none!important;min-height:46px}.chat-page .chat-input-bar{align-items:stretch}.chat-page .pdf-upload-btn{align-self:flex-start}}
+
+.pdf-intake-note {margin:12px 0 18px;padding:12px 14px;border:1px solid #c7ded4;border-radius:12px;background:#eef6f1;color:#36594d;font-size:.85rem;line-height:1.5}
+.pdf-intake-note p {margin:0 0 6px;color:#36594d!important}
+.pdf-intake-note details {margin-top:8px}
+.pdf-intake-note summary {cursor:pointer;font-weight:650}
+.pdf-intake-note textarea {display:block;box-sizing:border-box;width:100%;margin-top:8px;padding:10px;border:1px solid #a6c4b6;border-radius:8px;background:#fff;color:#193d31;resize:vertical}
+.pdf-processing-status {font-size:.82rem;font-weight:650;overflow-wrap:anywhere}

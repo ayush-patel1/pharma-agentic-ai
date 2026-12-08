@@ -27,7 +27,7 @@ export default function About() {
             <span className="method-index">02 / DOCUMENT</span>
             <h2>Your uploaded PDF</h2>
             <p>
-              PDF analysis extracts text from up to the first eight pages, searches PubMed for related records, and sends the extracted text and available abstracts to the configured AI service for source-linked summaries. Scanned/image-only PDFs are not supported. Do not upload confidential or identifiable documents.
+              PDF analysis extracts text from up to the first eight pages, searches PubMed for related records, and sends the extracted text and available abstracts to the configured AI service for source-linked summaries. Image-only pages use English OCR in your browser. OCR may misread scientific symbols or low-quality scans; verify against the original document. Do not upload confidential or identifiable documents.
             </p>
           </article>
         </div>

@@ -23,6 +23,9 @@ export default function Analyzer() {
   // PDF upload specific states
   const [analysisMode, setAnalysisMode] = useState(searchParams.get('mode') === 'pdf' ? 'pdf' : 'database')
   const [pdfFile, setPdfFile] = useState(null)
+  const [manualText, setManualText] = useState('')
+  const [pdfStatus, setPdfStatus] = useState('')
+  const stepTimers = useRef([])
   const [dragActive, setDragActive] = useState(false)
 
   const [agentSteps, setAgentSteps] = useState([])
@@ -52,10 +55,15 @@ export default function Analyzer() {
   const addLog = (message, type = 'info') => {
     const timestamp = new Date().toLocaleTimeString()
     setLogs(prev => [...prev, { message, type, timestamp }])
-    setTimeout(() => {
-      logsEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-    }, 100)
+
   }
+
+  useEffect(() => {
+    const scroller = logsEndRef.current?.parentElement
+    if (scroller) scroller.scrollTop = scroller.scrollHeight
+  }, [logs])
+
+  useEffect(() => () => stepTimers.current.forEach(clearTimeout), [])
 
   const handleSuggestionClick = (s) => {
     setDrug(s.drug)
@@ -70,6 +78,7 @@ export default function Analyzer() {
   }
 
   const queuePdfFile = (file) => {
+    if (loading) return
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
       setError('Choose a PDF document to continue.')
       return
@@ -81,6 +90,8 @@ export default function Analyzer() {
 
     setError(null)
     setPdfFile(file)
+    setManualText('')
+    setPdfStatus('')
     addLog(`File queued: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`, 'info')
   }
 
@@ -112,12 +123,12 @@ export default function Analyzer() {
   const removeFile = (e) => {
     e?.stopPropagation()
     setPdfFile(null)
+    setManualText('')
+    setPdfStatus('')
     addLog(`File removed from queue`, 'info')
   }
 
   function startAgentVisualization() {
-    setLogs([])
-    
     if (analysisMode === 'pdf') {
       addLog(`============================================================`, 'header')
       addLog(`INITIATING DOCUMENT PIPELINE: ${pdfFile?.name || 'Study PDF'}`, 'header')
@@ -132,7 +143,7 @@ export default function Analyzer() {
     setAgentSteps(initial)
 
     initial.forEach((step, idx) => {
-      setTimeout(() => {
+      stepTimers.current.push(setTimeout(() => {
         setCurrentAgent(step.agent)
         addLog(`[${step.agent.toUpperCase()}] ${step.description}`, 'agent')
         setAgentSteps(prev => prev.map((p, i) => {
@@ -140,11 +151,13 @@ export default function Analyzer() {
           if (i === idx) return { ...p, status: 'active' }
           return p
         }))
-      }, idx * 1000)
+      }, idx * 1000))
     })
   }
 
   function finishAgentVisualization() {
+    stepTimers.current.forEach(clearTimeout)
+    stepTimers.current = []
     setAgentSteps(prev => prev.map(s => ({ ...s, status: 'completed' })))
     setCurrentAgent(null)
     addLog(`============================================================`, 'header')
@@ -153,6 +166,8 @@ export default function Analyzer() {
   }
 
   function failAgentVisualization() {
+    stepTimers.current.forEach(clearTimeout)
+    stepTimers.current = []
     setAgentSteps(prev => prev.map(s => s.status === 'active' ? { ...s, status: 'error' } : s))
     setCurrentAgent(null)
     addLog(`[CRITICAL ERROR] Pipeline terminated prematurely`, 'error')
@@ -162,20 +177,35 @@ export default function Analyzer() {
     e?.preventDefault()
     setError(null)
     setResult(null)
+    setAgentSteps([])
     setLogs([])
     setLoading(true)
-    startAgentVisualization()
+    stepTimers.current.forEach(clearTimeout)
+    stepTimers.current = []
+    setPdfStatus('')
 
     const controller = new AbortController()
-    const abortTimeout = setTimeout(() => controller.abort(), 90000)
+    let abortTimeout
 
     try {
-      addLog(`Dispatching multi-agent request to backend gateway...`, 'info')
+      addLog(analysisMode === 'pdf' ? 'Preparing document text for analysis…' : 'Dispatching multi-agent request to backend gateway…', 'info')
       
       let res
       if (analysisMode === 'pdf') {
+        let extractedText = manualText.trim()
+        if (!extractedText) {
+          const { extractPdfText } = await import('../lib/pdfText')
+          const extracted = await extractPdfText(pdfFile, { onProgress: setPdfStatus })
+          extractedText = extracted.text
+          if (extracted.ocrPages) addLog(`OCR processed ${extracted.ocrPages} page(s). Review the extracted evidence for recognition errors.`, 'info')
+          if (extracted.skippedPages) addLog(`${extracted.skippedPages} page(s) had no readable text.`, 'info')
+        }
+        setPdfStatus('Extracted text ready. Starting research analysis…')
+        startAgentVisualization()
         const formData = new FormData()
-        formData.append("file", pdfFile)
+        formData.append("document_name", pdfFile.name)
+        formData.append("extracted_text", extractedText)
+        abortTimeout = setTimeout(() => controller.abort(), 90000)
         formData.append("drug", drug)
         formData.append("disease", disease)
         
@@ -185,6 +215,8 @@ export default function Analyzer() {
           signal: controller.signal
         })
       } else {
+        startAgentVisualization()
+        abortTimeout = setTimeout(() => controller.abort(), 90000)
         res = await fetch(`${API_BASE}/run`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -224,7 +256,7 @@ export default function Analyzer() {
       if (data.drug) setDrug(data.drug)
       if (data.disease) setDisease(data.disease)
       
-      addLog(`Success! Loaded ${data.papers?.length || 0} peer-reviewed publications.`, 'success')
+      addLog(`Success! Loaded ${data.papers?.length || 0} ${data.uploaded_document ? 'uploaded document(s)' : 'peer-reviewed publications'}.`, 'success')
       addLog(`Extracted ${data.claims?.length || 0} verified scientific claim assertions.`, 'success')
     } catch (err) {
       console.error(err)
@@ -237,40 +269,19 @@ export default function Analyzer() {
     } finally {
       clearTimeout(abortTimeout)
       setLoading(false)
+      setPdfStatus('')
     }
   }
 
   const downloadReportPDF = async () => {
-    const el = document.getElementById('final-report-box')
-    if (!el) return
+    if (!result?.final_report) return
     try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf')
-      ])
-      addLog('Exporting scientific monograph to PDF canvas...', 'info')
-      const canvas = await html2canvas(el, { scale: 1.5, useCORS: true, logging: false, windowWidth: 1200 })
-      const imgData = canvas.toDataURL('image/jpeg', 0.85)
-      const pdf = new jsPDF('p', 'mm', 'a4')
-      const pdfW = pdf.internal.pageSize.getWidth()
-      const pdfH = pdf.internal.pageSize.getHeight()
-      const imgW = pdfW - 20
-      const imgH = (canvas.height * imgW) / canvas.width
-      let heightLeft = imgH
-      let position = 10
-      pdf.addImage(imgData, 'JPEG', 10, position, imgW, imgH)
-      heightLeft -= pdfH
-      while (heightLeft > 0) {
-        position = heightLeft - imgH + 10
-        pdf.addPage()
-        pdf.addImage(imgData, 'JPEG', 10, position, imgW, imgH)
-        heightLeft -= pdfH
-      }
-      pdf.save(`${drug}-${disease}-monograph.pdf`)
+      const { downloadReportPdf } = await import('../lib/reportPdf')
+      await downloadReportPdf(result.final_report, `${drug}-${disease}-monograph.pdf`)
       addLog('PDF download complete', 'success')
     } catch (err) {
       console.error(err)
-      alert('Failed to construct PDF canvas export.')
+      alert('Could not create the PDF. Please try again.')
     }
   }
 
@@ -303,14 +314,14 @@ export default function Analyzer() {
             <button 
               type="button" 
               className={`mode-tab-btn ${analysisMode === 'database' ? 'active' : ''}`}
-              onClick={() => { setAnalysisMode('database'); setError(null); }}
+              disabled={loading} onClick={() => { setAnalysisMode('database'); setError(null); }}
             >
               <UiIcon name="search" size={19}/> Hybrid Literature Search (PubMed + Europe PMC)
             </button>
             <button 
               type="button" 
               className={`mode-tab-btn ${analysisMode === 'pdf' ? 'active' : ''}`}
-              onClick={() => { setAnalysisMode('pdf'); setError(null); }}
+              disabled={loading} onClick={() => { setAnalysisMode('pdf'); setError(null); }}
             >
               <UiIcon name="file" size={19}/> Upload & Analyze Research PDF
             </button>
@@ -441,7 +452,7 @@ export default function Analyzer() {
                         <h5>{pdfFile.name}</h5>
                         <p>{(pdfFile.size / 1024).toFixed(1)} KB</p>
                       </div>
-                      <button type="button" className="remove-file-btn" onClick={removeFile}>
+                      <button type="button" className="remove-file-btn" onClick={removeFile} disabled={loading}>
                         ✕ Remove
                       </button>
                     </div>
@@ -454,6 +465,13 @@ export default function Analyzer() {
                   )}
                 </div>
 
+                <div className="pdf-intake-note">
+                  <p>Selectable text is read directly; scanned pages use on-device English OCR (first 8 pages). Verify recognized text against the original.</p>
+                  {pdfFile && <details><summary>Paste document text instead (optional)</summary>
+                    <textarea aria-label="Document text" value={manualText} onChange={e => setManualText(e.target.value)} maxLength={24000} rows={5} placeholder="Paste the PDF text if recognition is inaccurate." disabled={loading}/>
+                  </details>}
+                  {pdfStatus && <p role="status" className="pdf-processing-status">{pdfStatus}</p>}
+                </div>
                 <div className="input-row optional-fields">
                   <div className="form-group-new">
                     <label htmlFor="pdf-drug-input">Drug Name (Optional)</label>
@@ -655,7 +673,7 @@ export default function Analyzer() {
             {result.papers?.length > 0 && (
               <section className="publications-section">
                 <h3 className="section-title-clinical">
-                  Peer-Reviewed Literature Records ({result.papers.length})
+                  {result.uploaded_document ? 'Uploaded document evidence' : 'Peer-reviewed literature records'} ({result.papers.length})
                 </h3>
                 <div className="papers-grid">
                   {result.papers.map((paper, i) => {

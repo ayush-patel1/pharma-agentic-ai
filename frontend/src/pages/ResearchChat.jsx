@@ -30,6 +30,7 @@ export default function ResearchChat() {
   const [inputPrompt, setInputPrompt] = useState('')
   const [attachedPdf, setAttachedPdf] = useState(null)
   const [sending, setSending] = useState(false)
+  const [pdfStatus, setPdfStatus] = useState('')
   const [selectedCitation, setSelectedCitation] = useState(null)
   const [followUps, setFollowUps] = useState([])
   const messagesEndRef = useRef(null)
@@ -192,9 +193,13 @@ export default function ResearchChat() {
       if (!sessionId || sessionId === 'null' || sessionId === 'undefined') throw new Error('No valid chat session ID')
       let res
       if (attachedPdf) {
+        const { extractPdfText } = await import('../lib/pdfText')
+        const extracted = await extractPdfText(attachedPdf, { maxPages: 30, maxChars: 12000, onProgress: setPdfStatus })
         const formData = new FormData()
         formData.append('content', text || 'Please analyze the attached PDF.')
-        formData.append('file', attachedPdf)
+        formData.append('document_name', attachedPdf.name)
+        formData.append('extracted_text', extracted.text)
+        setPdfStatus('Sending extracted text…')
         res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages/upload`, { method: 'POST', body: formData })
       } else {
         res = await fetch(`${API_BASE}/chat/sessions/${sessionId}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: text }) })
@@ -206,18 +211,20 @@ export default function ResearchChat() {
         setAttachedPdf(null)
         setFollowUps([])
       } else {
-        throw new Error(`Server returned ${res.status}`)
+        const error = await res.json().catch(() => ({}))
+        throw new Error(error.detail || `Server returned ${res.status}`)
       }
     } catch (err) {
       console.warn('Chat API error, rendering local grounded response:', err)
       const assistantFallback = {
         id: `asst-${Date.now()}`,
         role: 'assistant',
-        content: "I couldn't connect to the research assistant just now. Please try sending your question again.",
+        content: attachedPdf ? `PDF analysis could not complete: ${err.message || "Please retry."}` : "I couldn't connect to the research assistant just now. Please try sending your question again.",
         citations: []
       }
       setMessages(prev => [...prev, assistantFallback])
     } finally {
+      setPdfStatus('')
       setSending(false)
     }
   }
@@ -326,6 +333,7 @@ export default function ResearchChat() {
           {/* Input Bar */}
           <form className="chat-input-bar" onSubmit={(e) => { e.preventDefault(); handleSendMessage() }}>
             <div className="chat-upload-controls">
+              {pdfStatus && <span role="status" className="pdf-processing-status">{pdfStatus}</span>}
               <label className="pdf-upload-btn" title="Attach a PDF"><UiIcon name="file" size={16}/> Upload PDF
                 <input type="file" accept="application/pdf,.pdf" hidden onChange={e => { const file=e.target.files?.[0]; if(file && file.size > 15*1024*1024) { alert('PDF must be 15 MB or smaller'); e.target.value=''; return; } if(file && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) { alert('Please select a PDF file'); e.target.value=''; return; } setAttachedPdf(file || null); e.target.value=''; }} disabled={sending || !sessionReady}/>
               </label>

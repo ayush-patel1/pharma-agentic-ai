@@ -45,7 +45,12 @@ export default function HomeImmersive() {
           <MolecularExplorer />
         </div>
         <div className="nr-content nr-source-band"><span className="nr-source-label">RESEARCH, CONNECTED</span><span>PubMed</span><span className="nr-source-cross" aria-hidden="true"><UiIcon name="atom" size={17}/></span><span>Europe PMC</span><span className="nr-source-cross" aria-hidden="true"><UiIcon name="atom" size={17}/></span><span>Evidence intelligence</span><span className="nr-source-cross" aria-hidden="true"><UiIcon name="atom" size={17}/></span><span>Multi-agent AI</span></div>
-        <a className="nr-scroll-cue" href="#platform"><span aria-hidden="true">↓</span> Scroll to discover</a>
+        <a className="nr-scroll-cue" href="#platform" onClick={event => {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          event.preventDefault()
+          document.getElementById('platform')?.scrollIntoView({behavior:'smooth'})
+          window.history.replaceState(null, '', '#platform')
+        }}><span aria-hidden="true">↓</span> Scroll to discover</a>
       </section>
 
       <section id="platform" className="nr-section nr-intro-section" aria-labelledby="nr-intro-title">

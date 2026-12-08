@@ -1,7 +1,5 @@
 import UiIcon from '../components/UiIcon'
 import { useState, useEffect } from 'react'
-import html2canvas from 'html2canvas'
-import jsPDF from 'jspdf'
 import './ReportsPage.css'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
@@ -96,30 +94,13 @@ export default function ReportsPage() {
   }
 
   const handleDownloadPDF = async () => {
-    const el = document.getElementById('report-document-sheet')
-    if (!el) return
+    if (!reportData?.final_report) return
     try {
-      const canvas = await html2canvas(el, { scale: 1.5, useCORS: true, logging: false })
-      const imgData = canvas.toDataURL('image/jpeg', 0.85)
-      const pdf = new jsPDF('p', 'mm', 'a4')
-      const pdfW = pdf.internal.pageSize.getWidth()
-      const pdfH = pdf.internal.pageSize.getHeight()
-      const imgW = pdfW - 20
-      const imgH = (canvas.height * imgW) / canvas.width
-      let heightLeft = imgH
-      let position = 10
-      pdf.addImage(imgData, 'JPEG', 10, position, imgW, imgH)
-      heightLeft -= pdfH
-      while (heightLeft > 0) {
-        position = heightLeft - imgH + 10
-        pdf.addPage()
-        pdf.addImage(imgData, 'JPEG', 10, position, imgW, imgH)
-        heightLeft -= pdfH
-      }
-      pdf.save(`NeuroRepurpose_${reportData?.drug}_${reportData?.disease}.pdf`)
+      const { downloadReportPdf } = await import('../lib/reportPdf')
+      await downloadReportPdf(reportData.final_report, `NeuroRepurpose_${reportData.drug}_${reportData.disease}.pdf`)
     } catch (err) {
       console.error('PDF export failed:', err)
-      alert('Could not render PDF export.')
+      alert('Could not create the PDF. Please try again.')
     }
   }
 

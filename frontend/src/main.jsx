@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.jsx'
 import './design-system.css'
 import './refinement.css'
+import './scroll-motion.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

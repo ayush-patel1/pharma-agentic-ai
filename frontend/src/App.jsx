@@ -2,6 +2,7 @@ import { lazy, Suspense, useLayoutEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import ScrollMotion from './components/ScrollMotion'
 import './App.css'
 import './pages/About.css'
 import './pages/Workspace.css'
@@ -33,6 +34,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <ScrollMotion />
       <div className="app">
         <Navbar />
         <main id="main-content" className="main-content">

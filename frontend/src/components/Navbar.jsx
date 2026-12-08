@@ -47,6 +47,7 @@ export default function Navbar() {
   return <>
     <a href="#main-content" className="skip-link">Skip to main content</a>
     <nav ref={navRef} className={`site-navbar ${scrolled ? "is-scrolled" : ""} ${open ? "menu-expanded" : ""}`} aria-label="Main navigation">
+      <div className="nav-reading-progress" aria-hidden="true"><span /></div>
       <div className="container navbar-inner">
         <Link to="/" className="navbar-brand" aria-label="NeuroRepurpose AI — home">
           <BrandMark />

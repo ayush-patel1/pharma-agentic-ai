@@ -16,7 +16,12 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./neurorepurpose.db")
+# Vercel functions have a read-only deployment filesystem. Use /tmp only
+# when no durable DATABASE_URL has been configured. This fallback is ephemeral.
+default_url = "sqlite:////tmp/neurorepurpose.db" if os.environ.get("VERCEL") else "sqlite:///./neurorepurpose.db"
+DATABASE_URL = os.environ.get("DATABASE_URL") or default_url
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 # Support both SQLite and PostgreSQL
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}

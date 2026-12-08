@@ -180,6 +180,7 @@ def root():
 
 
 # Core Research Pipeline Endpoints
+@app.post("/api/run", response_model=QueryOutput)
 @app.post("/run", response_model=QueryOutput)
 def run_query(q: QueryInput, db: Session = Depends(get_db)):
     drug = q.drug.strip()
@@ -227,6 +228,7 @@ def run_query(q: QueryInput, db: Session = Depends(get_db)):
     )
 
 
+@app.post("/api/run-pdf", response_model=QueryOutput)
 @app.post("/run-pdf", response_model=QueryOutput)
 def run_pdf(
     file: UploadFile = File(...),
